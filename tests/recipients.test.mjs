@@ -34,7 +34,7 @@ test('resolveRecipient rejects unrecognized usernames without leaking candidates
   assert.equal(resolveRecipient('   '), null);
 });
 
-test('RECIPIENTS configuration satisfies Phase 1 isolation constraints', () => {
+test('RECIPIENTS configuration satisfies recipient isolation constraints', () => {
   // Only Kavya should be configured currently
   assert.equal(RECIPIENTS.length, 1);
   const kavya = RECIPIENTS[0];

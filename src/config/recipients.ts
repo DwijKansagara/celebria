@@ -75,7 +75,7 @@ export const RECIPIENTS: readonly RecipientProfile[] = [
     displayName: 'Kavya',
     welcomeHeadline: 'Welcome, Kavya.',
     confirmationMessage: 'Your birthday surprise is coming soon.',
-    subtext: 'Every petal, contour, and harmonic frequency of Celebria is being sculpted for your milestone celebration.',
+    subtext: 'Every petal, contour, and detail of Celebria is being sculpted for your special day.',
     preferredFlower: 'orchid',
     preferredTheme: 'dark',
   },

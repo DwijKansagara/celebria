@@ -17,7 +17,6 @@ export const InteractiveBotanicalStage: React.FC<InteractiveBotanicalStageProps>
   reducedMotion,
   pointer,
 }) => {
-  // Dual-slot state for seamless crossfading without flash or empty frame
   const [currentFlower, setCurrentFlower] = useState<FlowerType>(flowerType);
   const [previousFlower, setPreviousFlower] = useState<FlowerType | null>(null);
   const [isCrossfading, setIsCrossfading] = useState<boolean>(false);
@@ -25,7 +24,6 @@ export const InteractiveBotanicalStage: React.FC<InteractiveBotanicalStageProps>
   useEffect(() => {
     if (flowerType !== currentFlower) {
       if (reducedMotion) {
-        // Instant switch in reduced motion mode
         setCurrentFlower(flowerType);
         setPreviousFlower(null);
         setIsCrossfading(false);
@@ -44,9 +42,9 @@ export const InteractiveBotanicalStage: React.FC<InteractiveBotanicalStageProps>
     }
   }, [flowerType, currentFlower, reducedMotion]);
 
-  // Subtle pointer parallax offset (gentle depth)
-  const parallaxX = reducedMotion ? 0 : pointer.x * 14;
-  const parallaxY = reducedMotion ? 0 : pointer.y * 10;
+  // Subtle pointer parallax offset
+  const parallaxX = reducedMotion ? 0 : pointer.x * 12;
+  const parallaxY = reducedMotion ? 0 : pointer.y * 8;
 
   const currentDef = FLOWERS[currentFlower] || FLOWERS.rose;
   const currentPalette = isDark ? currentDef.palette.dark : currentDef.palette.light;
@@ -64,34 +62,35 @@ export const InteractiveBotanicalStage: React.FC<InteractiveBotanicalStageProps>
         pointer={pointer}
       />
 
-      {/* 2. Ambient Radial Lighting Dome */}
+      {/* 2. Delicate Luminous Ambient Halo (Reduced fog by >80% for pristine clarity) */}
       <div
-        className="absolute inset-0 transition-colors duration-700 ease-out"
+        className="absolute inset-0 transition-opacity duration-700 ease-out pointer-events-none"
         style={{
           background: isDark
-            ? `radial-gradient(circle at 50% 45%, ${currentPalette.glow} 0%, transparent 65%)`
-            : `radial-gradient(circle at 50% 45%, ${currentPalette.glow} 0%, transparent 60%)`,
+            ? `radial-gradient(ellipse at 50% 42%, ${currentPalette.glow} 0%, transparent 55%)`
+            : `radial-gradient(ellipse at 50% 42%, ${currentPalette.glow} 0%, transparent 50%)`,
+          opacity: isDark ? 0.45 : 0.35,
         }}
       />
 
-      {/* 3. Sculptural Flower Stage with Breathing and Parallax */}
+      {/* 3. Sculptural Flower Stage - Scaled Up to 80-85% Viewport Height so Petals Radiate Around Card */}
       <div
-        className={`absolute inset-0 flex items-center justify-center transition-transform duration-300 ease-out ${
+        className={`absolute inset-0 flex items-center justify-center transition-transform duration-500 ease-out ${
           reducedMotion ? '' : 'animate-breathe-slow'
         }`}
         style={{
-          transform: `translate3d(${parallaxX}px, ${parallaxY}px, 0)`,
+          transform: `translate3d(${parallaxX}px, ${parallaxY - 15}px, 0)`,
         }}
       >
-        <div className="relative w-[340px] h-[400px] sm:w-[480px] sm:h-[560px] md:w-[560px] md:h-[650px] max-h-[85vh] transition-all duration-500">
-          {/* Previous flower fading out during transition */}
+        <div className="relative w-[92vw] sm:w-[86vw] md:w-[78vw] max-w-[840px] h-[78vh] sm:h-[84vh] max-h-[920px] transition-all duration-500 flex items-center justify-center">
+          {/* Previous flower fading out */}
           {previousFlower && isCrossfading && (
             <div className="absolute inset-0 w-full h-full opacity-0 scale-95 transition-all duration-500 ease-out pointer-events-none">
               <FlowerRenderer flowerType={previousFlower} isDark={isDark} />
             </div>
           )}
 
-          {/* Current flower dissolving in */}
+          {/* Current flower dissolving in with crisp, sharp botanical layers */}
           <div
             className={`absolute inset-0 w-full h-full transition-all duration-500 ease-out ${
               isCrossfading ? 'opacity-100 scale-100' : 'opacity-100 scale-100'
@@ -101,15 +100,6 @@ export const InteractiveBotanicalStage: React.FC<InteractiveBotanicalStageProps>
           </div>
         </div>
       </div>
-
-      {/* 4. Film Grain Overlay Fallback for CSS Only */}
-      <div
-        className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay"
-        style={{
-          backgroundImage: `radial-gradient(${isDark ? '#ffffff' : '#000000'} 1px, transparent 1px)`,
-          backgroundSize: '16px 16px',
-        }}
-      />
     </div>
   );
 };

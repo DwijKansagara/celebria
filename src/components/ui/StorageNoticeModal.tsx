@@ -45,13 +45,13 @@ export const StorageNoticeModal: React.FC<StorageNoticeModalProps> = ({
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-5 h-5 text-emerald-400" />
             <h2 id="storage-notice-title" className="text-lg font-serif font-bold tracking-tight">
-              Storage & Privacy Disclosure
+              Storage & Privacy
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl opacity-70 hover:opacity-100 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="p-1.5 rounded-xl opacity-70 hover:opacity-100 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 cursor-pointer"
             aria-label="Close storage disclosure"
           >
             <X className="w-5 h-5" />
@@ -64,7 +64,7 @@ export const StorageNoticeModal: React.FC<StorageNoticeModalProps> = ({
             <div>
               <span className="font-semibold text-emerald-300">Functional Storage Only</span>
               <p className="mt-1 opacity-90">
-                Celebria persists only your selected theme preference (<code className="px-1 py-0.5 rounded bg-black/30 font-mono">celebria_theme</code>) in your device&apos;s browser local storage.
+                Celebria saves only your chosen theme preference (<code className="px-1 py-0.5 rounded bg-black/30 font-mono">celebria_theme</code>) in your browser&apos;s local storage.
               </p>
             </div>
           </div>
@@ -72,15 +72,15 @@ export const StorageNoticeModal: React.FC<StorageNoticeModalProps> = ({
           <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-500/10 border border-slate-500/20">
             <EyeOff className="w-4 h-4 text-slate-400 flex-shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold text-slate-200">Zero Tracking & Zero Logging</span>
+              <span className="font-semibold text-slate-200">Zero Tracking & Telemetry</span>
               <p className="mt-1 opacity-90">
-                Entered usernames are never sent to analytics, logged on external servers, or tracked across sessions.
+                Usernames are never sent to analytics, logged on external servers, or tracked across sessions.
               </p>
             </div>
           </div>
 
           <p className="text-[11px] text-slate-400">
-            This entry gate serves as an initial personalized greeting layer. Private milestone celebrations will be released under protected authorization.
+            Celebria is crafted to deliver intimate, personalized digital celebrations with privacy, elegance, and zero tracking.
           </p>
         </div>
 
@@ -88,9 +88,9 @@ export const StorageNoticeModal: React.FC<StorageNoticeModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="px-5 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 cursor-pointer"
           >
-            Acknowledge
+            Close
           </button>
         </div>
       </div>

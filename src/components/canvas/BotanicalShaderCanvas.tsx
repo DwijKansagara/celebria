@@ -19,7 +19,7 @@ const vertexShader = `
   }
 `;
 
-// Fragment shader featuring Simplex noise, fluid currents, film grain, and vignette
+// Fragment shader featuring clean background, subtle fluid currents, refined film grain
 const fragmentShader = `
   uniform float uTime;
   uniform vec2 uResolution;
@@ -41,10 +41,10 @@ const fragmentShader = `
   vec3 permute(vec3 x) { return mod289(((x * 34.0) + 1.0) * x); }
 
   float snoise(vec2 v) {
-    const vec4 C = vec4(0.211324865405187,  // (3.0-sqrt(3.0))/6.0
-                        0.366025403784439,  // 0.5*(sqrt(3.0)-1.0)
-                       -0.577350269189626,  // -1.0 + 2.0 * C.x
-                        0.024390243902439); // 1.0 / 41.0
+    const vec4 C = vec4(0.211324865405187,
+                        0.366025403784439,
+                       -0.577350269189626,
+                        0.024390243902439);
     vec2 i  = floor(v + dot(v, C.yy));
     vec2 x0 = v -   i + dot(i, C.xx);
     vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
@@ -71,33 +71,33 @@ const fragmentShader = `
     float aspect = uResolution.x / max(uResolution.y, 1.0);
     vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
 
-    float t = (uReducedMotion > 0.5) ? 0.0 : uTime * 0.25;
+    float t = (uReducedMotion > 0.5) ? 0.0 : uTime * 0.18;
 
     // Fluid distortion from pointer and noise
-    vec2 pointerOffset = uPointer * 0.1;
-    float n1 = snoise(p * 1.8 - pointerOffset + vec2(t * 0.3, t * 0.2));
-    float n2 = snoise(p * 3.2 + vec2(-t * 0.25, t * 0.35) + vec2(n1 * 0.5));
+    vec2 pointerOffset = uPointer * 0.06;
+    float n1 = snoise(p * 1.5 - pointerOffset + vec2(t * 0.2, t * 0.15));
+    float n2 = snoise(p * 2.8 + vec2(-t * 0.18, t * 0.22) + vec2(n1 * 0.4));
 
-    // Base background colors
-    vec3 darkBase = vec3(0.024, 0.032, 0.038);   // Deep obsidian
-    vec3 lightBase = vec3(0.97, 0.965, 0.95);    // Soft porcelain alabaster
+    // Base background colors - clear, deep, elegant
+    vec3 darkBase = vec3(0.038, 0.042, 0.052);   // Deep clean obsidian
+    vec3 lightBase = vec3(0.965, 0.96, 0.95);    // Delicate porcelain alabaster
 
     vec3 baseColor = mix(lightBase, darkBase, uIsDark);
 
-    // Subtle botanical fluid ambient wash
-    float washIntensity = (uIsDark > 0.5) ? 0.16 : 0.08;
+    // Subtle fluid ambient wash (reduced fog for maximum botanical crispness)
+    float washIntensity = (uIsDark > 0.5) ? 0.08 : 0.045;
     vec3 ambientWash = uAmbientColor * (n2 * 0.5 + 0.5) * washIntensity;
 
-    // Radial vignette around center
+    // Soft gentle vignette
     float dist = length(uv - 0.5);
-    float vignette = smoothstep(0.95, 0.25, dist);
+    float vignette = smoothstep(0.92, 0.2, dist);
 
-    // Film Grain Noise (fine texture, strictly background layer)
-    float grain = (random(uv * 800.0 + fract(uTime * 10.0)) - 0.5);
-    float grainFactor = (uIsDark > 0.5) ? 0.032 : 0.018;
+    // High-fashion subtle film grain (calibrated around 8%-12% texture)
+    float grain = (random(uv * 900.0 + fract(uTime * 8.0)) - 0.5);
+    float grainFactor = (uIsDark > 0.5) ? 0.045 : 0.028;
 
     vec3 finalColor = baseColor + ambientWash;
-    finalColor *= (0.75 + 0.25 * vignette);
+    finalColor *= (0.85 + 0.15 * vignette);
     finalColor += grain * grainFactor;
 
     gl_FragColor = vec4(finalColor, 1.0);
@@ -148,7 +148,6 @@ export const BotanicalShaderCanvas: React.FC<BotanicalShaderCanvasProps> = ({
         powerPreference: 'high-performance',
       });
     } catch {
-      // Graceful fallback if WebGL fails
       return;
     }
 
@@ -156,7 +155,6 @@ export const BotanicalShaderCanvas: React.FC<BotanicalShaderCanvasProps> = ({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
 
-    // Append canvas
     const canvas = renderer.domElement;
     canvas.setAttribute('aria-hidden', 'true');
     canvas.style.position = 'absolute';
@@ -191,7 +189,7 @@ export const BotanicalShaderCanvas: React.FC<BotanicalShaderCanvasProps> = ({
     scene.add(quad);
 
     // Particle system: Floating atmospheric botanical spores
-    const particleCount = reducedMotion ? 0 : 45;
+    const particleCount = reducedMotion ? 0 : 35;
     const particleGeometry = new THREE.BufferGeometry();
     const positions = new Float32Array(particleCount * 3);
     const speeds = new Float32Array(particleCount);
@@ -200,14 +198,14 @@ export const BotanicalShaderCanvas: React.FC<BotanicalShaderCanvasProps> = ({
       positions[i * 3] = (Math.random() - 0.5) * 2.2;
       positions[i * 3 + 1] = (Math.random() - 0.5) * 2.2;
       positions[i * 3 + 2] = 0;
-      speeds[i] = 0.0008 + Math.random() * 0.0015;
+      speeds[i] = 0.0006 + Math.random() * 0.0012;
     }
 
     particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
     const particleMaterial = new THREE.PointsMaterial({
-      size: 3.5,
-      color: new THREE.Color(isDark ? 0xffffff : 0x7a9e6d),
+      size: 2.8,
+      color: new THREE.Color(isDark ? 0xffffff : 0x4a6541),
       transparent: true,
       opacity: isDark ? 0.35 : 0.22,
       blending: THREE.AdditiveBlending,
@@ -216,7 +214,6 @@ export const BotanicalShaderCanvas: React.FC<BotanicalShaderCanvasProps> = ({
     const particles = new THREE.Points(particleGeometry, particleMaterial);
     scene.add(particles);
 
-    // Handle WebGL context loss gracefully
     const handleContextLost = (e: Event) => {
       e.preventDefault();
       if (animFrameId.current) cancelAnimationFrame(animFrameId.current);
@@ -231,13 +228,11 @@ export const BotanicalShaderCanvas: React.FC<BotanicalShaderCanvasProps> = ({
     canvas.addEventListener('webglcontextlost', handleContextLost, false);
     canvas.addEventListener('webglcontextrestored', handleContextRestored, false);
 
-    // Handle visibility changes (pause when hidden)
     const handleVisibilityChange = () => {
       isTabVisible.current = document.visibilityState === 'visible';
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
-    // Handle resize
     const handleResize = () => {
       if (!container || !rendererRef.current || !materialRef.current) return;
       const width = container.clientWidth;
@@ -247,7 +242,6 @@ export const BotanicalShaderCanvas: React.FC<BotanicalShaderCanvasProps> = ({
     };
     window.addEventListener('resize', handleResize);
 
-    // Animation Loop
     const clock = new THREE.Clock();
 
     const animate = () => {
@@ -257,7 +251,6 @@ export const BotanicalShaderCanvas: React.FC<BotanicalShaderCanvasProps> = ({
 
       const elapsed = clock.getElapsedTime();
 
-      // Smooth pointer interpolation
       smoothPointer.current.x += (pointer.x - smoothPointer.current.x) * 0.05;
       smoothPointer.current.y += (pointer.y - smoothPointer.current.y) * 0.05;
 
@@ -269,7 +262,6 @@ export const BotanicalShaderCanvas: React.FC<BotanicalShaderCanvasProps> = ({
         );
       }
 
-      // Drift particles gently upwards
       if (!reducedMotion && particleGeometry.attributes.position) {
         const pos = particleGeometry.attributes.position.array as Float32Array;
         for (let i = 0; i < particleCount; i++) {
@@ -306,9 +298,8 @@ export const BotanicalShaderCanvas: React.FC<BotanicalShaderCanvasProps> = ({
         canvas.parentNode.removeChild(canvas);
       }
     };
-  }, []); // Initialize once on mount
+  }, []);
 
-  // Sync pointer props to smoothPointer
   useEffect(() => {
     smoothPointer.current.x += (pointer.x - smoothPointer.current.x) * 0.1;
     smoothPointer.current.y += (pointer.y - smoothPointer.current.y) * 0.1;

@@ -20,27 +20,22 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <header className="relative z-20 w-full px-4 sm:px-8 py-4 sm:py-6 max-w-7xl mx-auto flex items-center justify-between">
       {/* Brand Monogram & Title */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         <div
-          className={`w-9 h-9 rounded-2xl flex items-center justify-center shadow-md border transition-all duration-300 ${
+          className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md border transition-all duration-300 ${
             isDark
-              ? 'bg-slate-900/80 border-white/10 text-emerald-400'
-              : 'bg-white/80 border-slate-200 text-emerald-600'
+              ? 'bg-white/10 border-white/20 text-emerald-300'
+              : 'bg-white/60 border-slate-200 text-emerald-600 shadow-sm'
           }`}
         >
-          <Flower2 className="w-5 h-5 animate-pulse" />
+          <Flower2 className="w-4 h-4" />
         </div>
-        <div>
-          <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight block leading-tight">
-            Celebria
-          </span>
-          <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400 block -mt-0.5">
-            Phase 1 · Entry Gate
-          </span>
-        </div>
+        <span className="font-serif text-xl sm:text-2xl font-bold tracking-wider block">
+          Celebria
+        </span>
       </div>
 
-      {/* Action Controls */}
+      {/* Sleek Floating Glass Pill Controls */}
       <div className="flex items-center gap-2 sm:gap-3">
         <FlowerSelector
           selectedFlower={selectedFlower}
