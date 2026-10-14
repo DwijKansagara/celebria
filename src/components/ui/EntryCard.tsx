@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, AlertCircle, Sparkles, RotateCcw } from 'lucide-react';
+import { ArrowRight, Sparkles, AlertCircle, RotateCcw } from 'lucide-react';
 import { RecipientProfile, resolveRecipient } from '../../config/recipients';
 import { FlowerType } from '../../config/recipients';
 import { FLOWERS } from '../../config/flowers';
@@ -14,6 +14,7 @@ interface EntryCardProps {
 export const EntryCard: React.FC<EntryCardProps> = ({
   isDark,
   selectedFlower,
+  onSelectFlower,
   reducedMotion,
 }) => {
   const [usernameInput, setUsernameInput] = useState<string>('');
@@ -32,6 +33,9 @@ export const EntryCard: React.FC<EntryCardProps> = ({
     if (recipient) {
       setErrorMessage(null);
       setRecognizedRecipient(recipient);
+      if (recipient.preferredFlower && onSelectFlower) {
+        onSelectFlower(recipient.preferredFlower);
+      }
     } else {
       setErrorMessage('Username not recognized. Please check the spelling and try again.');
       if (!reducedMotion) {
@@ -49,50 +53,45 @@ export const EntryCard: React.FC<EntryCardProps> = ({
 
   return (
     <div
-      className={`relative w-full max-w-sm sm:max-w-md mx-auto rounded-3xl p-6 sm:p-8 transition-all duration-500 ${
+      className={`relative w-full max-w-sm sm:max-w-md mx-auto flex flex-col items-center justify-center text-center transition-all duration-500 ${
         isShaking ? 'animate-shake' : ''
       }`}
-      style={{
-        background: isDark ? 'rgba(15, 15, 20, 0.35)' : 'rgba(255, 255, 255, 0.45)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        border: isDark ? '1px solid rgba(255, 255, 255, 0.15)' : '1px solid rgba(255, 255, 255, 0.75)',
-        boxShadow: isDark
-          ? `0 24px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 30px -10px ${palette.glow}`
-          : `0 24px 50px -12px rgba(100, 116, 139, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 25px -10px ${palette.glow}`,
-      }}
     >
-      {/* Brand Header */}
-      <div className="text-center mb-6">
-        <h1 className="text-3xl sm:text-4xl font-serif font-bold tracking-tight mb-2">
-          Celebria
-        </h1>
-
-        <p className={`text-xs sm:text-sm max-w-xs mx-auto leading-relaxed ${
-          isDark ? 'text-slate-300' : 'text-slate-600'
-        }`}>
-          {recognizedRecipient
-            ? 'Your celebration has been unlocked.'
-            : 'Enter your username to unlock your celebration.'}
-        </p>
-      </div>
-
-      {/* Dynamic Content: Entry Form vs Recognized Celebration */}
       {!recognizedRecipient ? (
-        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-          <div>
-            <label
-              htmlFor="username-input"
-              className={`block text-xs font-medium tracking-wide mb-2 ${
-                isDark ? 'text-slate-200' : 'text-slate-700'
+        <div className="w-full flex flex-col items-center">
+          {/* Delicate Italic Editorial Serif Title */}
+          <h1 className="font-serif italic text-2xl sm:text-3xl lg:text-4xl font-light tracking-wide mb-2 sm:mb-3">
+            For a special celebration
+          </h1>
+
+          <p
+            className={`text-xs sm:text-sm font-sans tracking-wide max-w-xs sm:max-w-sm mx-auto leading-relaxed mb-6 sm:mb-8 transition-colors duration-300 ${
+              isDark ? 'text-slate-300' : 'text-slate-600'
+            }`}
+          >
+            Enter your username to unlock your celebration.
+          </p>
+
+          {/* Unified Floating Glass Pill Bar */}
+          <form onSubmit={handleSubmit} className="w-full flex flex-col items-center" noValidate>
+            <div
+              className={`relative w-full flex items-center p-1.5 sm:p-2 rounded-full transition-all duration-300 ${
+                errorMessage
+                  ? 'ring-2 ring-rose-500/70'
+                  : 'focus-within:ring-1 focus-within:ring-white/40'
               }`}
+              style={{
+                background: isDark ? 'rgba(15, 18, 25, 0.45)' : 'rgba(255, 255, 255, 0.55)',
+                backdropFilter: 'blur(12px)',
+                WebkitBackdropFilter: 'blur(12px)',
+                border: isDark
+                  ? '1px solid rgba(255, 255, 255, 0.18)'
+                  : '1px solid rgba(255, 255, 255, 0.85)',
+                boxShadow: isDark
+                  ? `0 16px 36px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 25px -8px ${palette.glow}`
+                  : `0 16px 36px -8px rgba(100, 116, 139, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 20px -8px ${palette.glow}`,
+              }}
             >
-              Enter your name or username
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <Sparkles className="w-4 h-4 opacity-70" />
-              </div>
               <input
                 id="username-input"
                 name="username"
@@ -106,92 +105,95 @@ export const EntryCard: React.FC<EntryCardProps> = ({
                   setUsernameInput(e.target.value);
                   if (errorMessage) setErrorMessage(null);
                 }}
-                placeholder="Username"
+                placeholder="Enter your username..."
+                aria-label="Enter your username"
                 aria-invalid={errorMessage ? 'true' : 'false'}
                 aria-describedby={errorMessage ? 'username-error' : undefined}
-                className={`w-full pl-10 pr-4 py-3 rounded-2xl text-sm font-sans tracking-wide transition-all duration-200 outline-none ${
-                  errorMessage
-                    ? 'border border-rose-500/80 bg-rose-500/10 text-rose-200 focus:ring-2 focus:ring-rose-400/40'
-                    : isDark
-                    ? 'bg-black/30 border border-white/12 text-slate-100 placeholder:text-slate-500 focus:border-white/35 focus:ring-1 focus:ring-white/20'
-                    : 'bg-white/60 border border-slate-300/80 text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:ring-1 focus:ring-slate-300'
+                className={`flex-1 min-w-0 bg-transparent pl-4 sm:pl-5 pr-2 py-2 sm:py-2.5 text-xs sm:text-sm font-sans tracking-wide outline-none transition-colors ${
+                  isDark
+                    ? 'text-slate-100 placeholder:text-slate-400'
+                    : 'text-slate-900 placeholder:text-slate-500'
                 }`}
               />
+
+              <button
+                type="submit"
+                aria-label="Enter celebration"
+                className={`relative group flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-medium tracking-wide transition-all duration-300 cursor-pointer overflow-hidden ${
+                  isDark
+                    ? 'bg-white/15 hover:bg-white/25 text-white border border-white/25 hover:border-white/50 shadow-sm hover:shadow-[0_0_20px_rgba(255,255,255,0.25)]'
+                    : 'bg-slate-900/85 hover:bg-slate-900 text-white border border-slate-700/50 shadow-md hover:shadow-lg'
+                }`}
+              >
+                <span className="relative z-10 flex items-center gap-1.5">
+                  <span>Enter</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                </span>
+              </button>
             </div>
 
-            {/* Error Message Announcement */}
+            {/* Accessible Inline Error Announcement */}
             {errorMessage && (
               <div
                 id="username-error"
                 role="alert"
-                className="flex items-start gap-2 mt-2.5 text-xs text-rose-400 animate-slide-up"
+                className="flex items-center justify-center gap-1.5 mt-3 text-xs text-rose-400 dark:text-rose-300 animate-slide-up"
               >
-                <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-rose-400" />
-                <span className="leading-snug">{errorMessage}</span>
+                <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                <span>{errorMessage}</span>
               </div>
             )}
-          </div>
-
-          {/* Translucent Glass Pill Button */}
-          <button
-            type="submit"
-            className={`w-full relative group overflow-hidden py-3 px-6 rounded-2xl text-sm font-medium tracking-wide transition-all duration-300 transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 cursor-pointer ${
-              isDark
-                ? 'bg-white/10 hover:bg-white/15 text-white border border-white/20 hover:border-white/35 shadow-sm hover:shadow-[0_0_20px_rgba(255,255,255,0.15)]'
-                : 'bg-slate-900/85 hover:bg-slate-900 text-white border border-slate-700/50 shadow-md'
-            }`}
-          >
-            <span className="relative flex items-center justify-center gap-2">
-              <span>Enter Celebria</span>
-              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </span>
-          </button>
-        </form>
+          </form>
+        </div>
       ) : (
         /* Recognized Recipient Celebration State */
-        <div className="space-y-5 animate-fade-in text-center" role="region" aria-live="polite">
+        <div
+          className="w-full max-w-sm sm:max-w-md mx-auto p-6 sm:p-8 rounded-3xl transition-all duration-500 animate-fade-in text-center"
+          style={{
+            background: isDark ? 'rgba(15, 18, 25, 0.45)' : 'rgba(255, 255, 255, 0.55)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
+            border: isDark ? '1px solid rgba(255, 255, 255, 0.2)' : '1px solid rgba(255, 255, 255, 0.9)',
+            boxShadow: isDark
+              ? `0 20px 45px -10px rgba(0, 0, 0, 0.5), 0 0 30px -5px ${palette.glow}`
+              : `0 20px 45px -10px rgba(100, 116, 139, 0.18), 0 0 25px -5px ${palette.glow}`,
+          }}
+          role="region"
+          aria-live="polite"
+        >
           <div
-            className={`p-6 rounded-2xl border transition-all duration-500 ${
+            className={`w-12 h-12 rounded-full mx-auto mb-4 flex items-center justify-center border transition-all duration-300 ${
               isDark
-                ? 'bg-white/5 border-white/12 text-slate-100'
-                : 'bg-white/60 border-slate-200 text-slate-800'
+                ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300'
+                : 'bg-emerald-50 border-emerald-300 text-emerald-600 shadow-sm'
             }`}
           >
-            <div className="flex justify-center mb-3">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
-                <CheckCircle2 className="w-5 h-5" />
-              </div>
-            </div>
-
-            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-slate-100 mb-2">
-              {recognizedRecipient.welcomeHeadline}
-            </h2>
-
-            <p className="text-sm font-medium leading-relaxed mb-2 text-emerald-300">
-              {recognizedRecipient.confirmationMessage}
-            </p>
-
-            {recognizedRecipient.subtext && (
-              <p className={`text-xs leading-relaxed max-w-xs mx-auto ${
-                isDark ? 'text-slate-300' : 'text-slate-600'
-              }`}>
-                {recognizedRecipient.subtext}
-              </p>
-            )}
+            <Sparkles className="w-6 h-6 animate-pulse" />
           </div>
 
-          {/* Reset button */}
+          <h2 className="text-2xl sm:text-3xl font-serif font-bold tracking-tight mb-2">
+            {recognizedRecipient.welcomeHeadline || `Welcome, ${recognizedRecipient.displayName}.`}
+          </h2>
+
+          <p
+            className={`text-sm sm:text-base font-sans leading-relaxed mb-6 ${
+              isDark ? 'text-slate-300' : 'text-slate-600'
+            }`}
+          >
+            {recognizedRecipient.confirmationMessage || 'Your birthday surprise is coming soon.'}
+          </p>
+
           <button
             type="button"
             onClick={handleReset}
-            className={`w-full py-2.5 px-4 rounded-xl text-xs font-sans tracking-wide flex items-center justify-center gap-2 transition-all duration-200 border focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium tracking-wide transition-all duration-300 cursor-pointer ${
               isDark
-                ? 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-300'
-                : 'bg-white/80 hover:bg-white border-slate-300 text-slate-700'
+                ? 'bg-white/10 hover:bg-white/15 text-slate-200 border border-white/20 hover:border-white/35'
+                : 'bg-white/80 hover:bg-white text-slate-700 border border-slate-300 shadow-sm'
             }`}
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Verify another username</span>
+            <span>Return</span>
           </button>
         </div>
       )}

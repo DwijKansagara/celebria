@@ -3,8 +3,6 @@ import { FlowerType } from './config/recipients';
 import { InteractiveBotanicalStage } from './components/canvas/InteractiveBotanicalStage';
 import { Navbar } from './components/ui/Navbar';
 import { EntryCard } from './components/ui/EntryCard';
-import { Footer } from './components/ui/Footer';
-import { StorageNoticeModal } from './components/ui/StorageNoticeModal';
 
 export const App: React.FC = () => {
   // Theme state: default to device theme unless saved preference exists
@@ -33,9 +31,6 @@ export const App: React.FC = () => {
 
   // Selected botanical flower (default: 'rose')
   const [selectedFlower, setSelectedFlower] = useState<FlowerType>('rose');
-
-  // Storage notice modal visibility
-  const [isStorageModalOpen, setIsStorageModalOpen] = useState<boolean>(false);
 
   // Sync theme with HTML document class & theme-color meta tag
   useEffect(() => {
@@ -89,10 +84,12 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className={`relative min-h-screen flex flex-col justify-between overflow-x-hidden transition-colors duration-700 ${
-      isDark ? 'bg-obsidian-950 text-slate-100' : 'bg-alabaster-50 text-slate-800'
-    }`}>
-      {/* 1. Interactive Botanical WebGL / Shader Stage (Background Layer) */}
+    <div
+      className={`relative min-h-screen flex flex-col justify-between overflow-x-hidden transition-colors duration-700 ${
+        isDark ? 'bg-obsidian-950 text-slate-100' : 'bg-alabaster-50 text-slate-800'
+      }`}
+    >
+      {/* 1. Immersive Top-Down 3D Botanical Mandala Stage (Background Layer) */}
       <InteractiveBotanicalStage
         flowerType={selectedFlower}
         isDark={isDark}
@@ -100,7 +97,7 @@ export const App: React.FC = () => {
         pointer={pointer}
       />
 
-      {/* 2. Top Header Navigation */}
+      {/* 2. Top Header Navigation: Celebria Brand + Flower Selector + Theme Toggle */}
       <Navbar
         isDark={isDark}
         onToggleTheme={handleToggleTheme}
@@ -108,7 +105,7 @@ export const App: React.FC = () => {
         onSelectFlower={setSelectedFlower}
       />
 
-      {/* 3. Main Center Entry Card Area */}
+      {/* 3. Main Center Entry: Editorial Minimal Floating Glass Pill */}
       <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
         <EntryCard
           isDark={isDark}
@@ -117,19 +114,6 @@ export const App: React.FC = () => {
           reducedMotion={reducedMotion}
         />
       </main>
-
-      {/* 4. Accessible Footer */}
-      <Footer
-        isDark={isDark}
-        onOpenStorageNotice={() => setIsStorageModalOpen(true)}
-      />
-
-      {/* 5. Local Storage & Privacy Notice Modal */}
-      <StorageNoticeModal
-        isOpen={isStorageModalOpen}
-        onClose={() => setIsStorageModalOpen(false)}
-        isDark={isDark}
-      />
     </div>
   );
 };
