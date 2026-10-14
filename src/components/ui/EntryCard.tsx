@@ -3,6 +3,7 @@ import { ArrowRight, Sparkles, AlertCircle, RotateCcw } from 'lucide-react';
 import { RecipientProfile, resolveRecipient } from '../../config/recipients';
 import { FlowerType } from '../../config/recipients';
 import { FLOWERS } from '../../config/flowers';
+import { PublishedGift, getGiftByUsername } from '../../services/giftService.ts';
 
 interface EntryCardProps {
   isDark: boolean;
@@ -10,14 +11,16 @@ interface EntryCardProps {
   onSelectFlower?: (flower: FlowerType) => void;
   reducedMotion: boolean;
   onSuccessStateChange?: (isSuccess: boolean) => void;
+  onOpenGift?: (gift: PublishedGift) => void;
 }
 
 export const EntryCard: React.FC<EntryCardProps> = ({
   isDark,
   selectedFlower,
-  onSelectFlower,
+  onSelectFlower: _onSelectFlower,
   reducedMotion,
   onSuccessStateChange,
+  onOpenGift,
 }) => {
   const [usernameInput, setUsernameInput] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -27,18 +30,33 @@ export const EntryCard: React.FC<EntryCardProps> = ({
   const flowerDef = FLOWERS[selectedFlower] || FLOWERS.rose;
   const palette = isDark ? flowerDef.palette.dark : flowerDef.palette.light;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmed = usernameInput.trim();
+    if (!trimmed) return;
 
-    const recipient = resolveRecipient(usernameInput);
+    // 1. Look up published gifts by unique username
+    try {
+      const gift = await getGiftByUsername(trimmed);
+      if (gift) {
+        setErrorMessage(null);
+        onSuccessStateChange?.(true);
+        if (onOpenGift) {
+          onOpenGift(gift);
+          return;
+        }
+      }
+    } catch {
+      // Fallback to static registry
+    }
+
+    // 2. Check static demonstration registry (Kavya)
+    const recipient = resolveRecipient(trimmed);
 
     if (recipient) {
       setErrorMessage(null);
       setRecognizedRecipient(recipient);
       onSuccessStateChange?.(true);
-      if (recipient.preferredFlower && onSelectFlower) {
-        onSelectFlower(recipient.preferredFlower);
-      }
     } else {
       setErrorMessage('Username not recognized. Please check the spelling and try again.');
       if (!reducedMotion) {

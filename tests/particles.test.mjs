@@ -47,6 +47,12 @@ test('Particle generator produces complete 9,600 point sets for all 6 flowers', 
       }
       assert.ok(minBloomY > 0.35, `${flower} bloom must sit above login content (minBloomY=${minBloomY})`);
       assert.ok(maxBloomY < 2.30, `${flower} bloom must leave breathing room below navbar (maxBloomY=${maxBloomY})`);
+
+      // Verify bloom is physically connected to stem top without gap
+      assert.ok(
+        minBloomY <= stemTopY + 0.05,
+        `${flower} bloom base must connect to stem top without gap (minBloomY=${minBloomY}, stemTopY=${stemTopY})`
+      );
     });
   });
 });

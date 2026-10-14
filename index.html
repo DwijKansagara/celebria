@@ -4,20 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta http-equiv="X-Frame-Options" content="DENY" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://antideploy.com; worker-src 'self' blob:;" />
+    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://antideploy.com https://*.cloudflareinsights.com https://*.nel.cloudflare.com; worker-src 'self' blob:;" />
     
     <title>Celebria · Digital Celebration Experience</title>
-    <meta name="description" content="Celebria — An immersive botanical sanctuary for personalized celebrations." />
+    <meta name="description" content="Celebria — An immersive botanical and motorsport sanctuary for personalized milestone celebrations, bespoke photo galleries, and private gifts." />
+    <link rel="canonical" href="https://celebria.antideploy.app/" />
     
     <!-- Open Graph & Social Cards -->
     <meta property="og:title" content="Celebria · Digital Celebration Experience" />
-    <meta property="og:description" content="An immersive botanical sanctuary for personalized celebrations." />
+    <meta property="og:description" content="An immersive botanical and motorsport sanctuary for personalized milestone celebrations and private gifts." />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://celebria.antideploy.app" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:url" content="https://celebria.antideploy.app/" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Celebria · Digital Celebration Experience" />
-    <meta name="twitter:description" content="An immersive botanical sanctuary for personalized celebrations." />
+    <meta name="twitter:description" content="An immersive botanical and motorsport sanctuary for personalized milestone celebrations and private gifts." />
 
     <!-- Google Web Fonts: Cinzel (Display Serif) & Inter (Clean Geometric Sans) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -29,7 +32,24 @@
     <meta name="theme-color" content="#080a0c" id="theme-color-meta" />
   </head>
   <body class="bg-obsidian-950 text-slate-100 antialiased selection:bg-emerald-500/20 selection:text-emerald-300 min-h-screen overflow-x-hidden">
-    <div id="root"></div>
+    <div id="root">
+      <!-- Semantic pre-rendered content for search indexing and assistive tools before React mounts -->
+      <header style="padding: 1.5rem; text-align: center;">
+        <h1 style="font-family: 'Cinzel', serif; font-size: 2rem; letter-spacing: 0.15em;">CELEBRIA</h1>
+        <p style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.25rem; color: #a1a1aa;">For a special celebration</p>
+      </header>
+      <main style="max-width: 600px; margin: 0 auto; padding: 1.5rem; text-align: center;">
+        <p style="font-size: 1rem; color: #d4d4d8; line-height: 1.6;">
+          Celebria is an immersive digital sanctuary creating and delivering personalized celebration gifts. Featuring bespoke stippled botanical and motorsport particle art, private photo galleries, and personal messages for birthdays and milestones.
+        </p>
+        <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+          <a href="#receive" style="color: #34d399; text-decoration: underline;">Receive a gift</a>
+          <a href="#make" style="color: #34d399; text-decoration: underline;">Make a gift</a>
+          <a href="/privacy" style="color: #9ca3af; text-decoration: underline;">Privacy Policy</a>
+          <a href="/terms" style="color: #9ca3af; text-decoration: underline;">Terms of Service</a>
+        </div>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

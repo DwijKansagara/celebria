@@ -25,6 +25,7 @@ const vertexShader = `
   uniform float uSuccessShimmer;
   uniform float uIsDark;
   uniform float uPixelRatio;
+  uniform float uReducedMotion;
 
   attribute vec3 aColor;
   attribute float aSize;
@@ -55,17 +56,19 @@ const vertexShader = `
 
     vec3 finalPos = assembledPos;
 
+    float activeTime = (uReducedMotion > 0.5) ? 0.0 : uTime;
+
     // 3. Active Theory Breeze Sway (Harmonic wind wave)
     // Anchored at base of stem (normH=0), flexing gently with height
     float stemFlex = pow(normH, 1.6);
-    float swayX = sin(uTime * 0.95 + finalPos.y * 0.85) * 0.065 * uBreezeAmp * stemFlex;
-    float swayZ = cos(uTime * 0.75 + finalPos.y * 0.70) * 0.040 * uBreezeAmp * stemFlex;
+    float swayX = sin(activeTime * 0.95 + finalPos.y * 0.85) * 0.065 * uBreezeAmp * stemFlex;
+    float swayZ = cos(activeTime * 0.75 + finalPos.y * 0.70) * 0.040 * uBreezeAmp * stemFlex;
     finalPos.x += swayX;
     finalPos.z += swayZ;
 
     // Delicate organic breathing of petals & bloom center
-    if (aPartType >= 2.0) {
-      float breathe = sin(uTime * 1.5 + finalPos.x * 2.8) * 0.016 * uBreezeAmp;
+    if (aPartType >= 2.0 && uReducedMotion < 0.5) {
+      float breathe = sin(activeTime * 1.5 + finalPos.x * 2.8) * 0.016 * uBreezeAmp;
       vec2 dirFromCenter = finalPos.xy - vec2(0.0, 1.35);
       float len = length(dirFromCenter);
       if (len > 0.01) {
@@ -80,7 +83,7 @@ const vertexShader = `
     float pDist = length(pDiff);
     float repelRadius = 0.36;
 
-    if (pDist < repelRadius && uPointerDisturb > 0.01) {
+    if (uReducedMotion < 0.5 && pDist < repelRadius && uPointerDisturb > 0.01) {
       float repelForce = (1.0 - smoothstep(0.0, repelRadius, pDist)) * 0.11 * uPointerDisturb;
       vec2 repelDir = pDist > 0.001 ? normalize(pDiff) : vec2(0.0, 1.0);
       finalPos.x += repelDir.x * repelForce;
@@ -88,20 +91,40 @@ const vertexShader = `
       finalPos.z += repelForce * 0.35;
     }
 
-    // 5. Textured Illumination: Moving highlight sweep revealing 3D shape
-    vec3 lightDir = normalize(vec3(sin(uTime * 0.5) * 1.5, cos(uTime * 0.35) * 0.8 + 0.9, 1.8));
+    // Stem attenuation & depth push behind heading and subtitle zone (eliminating text interference)
+    if (aPartType < 0.5) { // Stem particles
+      if (finalPos.y > -0.65 && finalPos.y < 0.48) {
+        // Push stem deeper behind the text card and backdrop-filter
+        finalPos.z -= 0.35;
+        // Soften particle size and opacity in the text corridor
+        float textCenter = 0.22;
+        float textDist = abs(finalPos.y - textCenter);
+        float textAtten = smoothstep(0.04, 0.28, textDist);
+        baseSize *= mix(0.55, 1.0, textAtten);
+        ent *= mix(0.20, 0.85, textAtten);
+      }
+    }
+
+    // 5. Textured Illumination: Moving highlight sweep revealing 3D shape (frozen in reduced motion)
+    vec3 lightDir = (uReducedMotion > 0.5)
+      ? normalize(vec3(0.5, 1.2, 1.8))
+      : normalize(vec3(sin(activeTime * 0.5) * 1.5, cos(activeTime * 0.35) * 0.8 + 0.9, 1.8));
+
     float diff = max(dot(aNormal, lightDir), 0.0);
     vec3 viewDir = vec3(0.0, 0.0, 1.0);
     vec3 halfVec = normalize(lightDir + viewDir);
     float spec = pow(max(dot(aNormal, halfVec), 0.0), 14.0);
 
     // Light sweep wave travelling along flower
-    float sweep = sin(finalPos.y * 3.2 - uTime * 1.3) * 0.5 + 0.5;
+    float sweep = (uReducedMotion > 0.5)
+      ? (sin(finalPos.y * 3.2) * 0.3 + 0.7)
+      : (sin(finalPos.y * 3.2 - activeTime * 1.3) * 0.5 + 0.5);
+
     float lighting = 0.72 + diff * 0.32 + spec * 0.42 * sweep;
 
     // 6. Celebratory Shimmer on successful recipient recognition
     if (uSuccessShimmer > 0.01) {
-      float shimmerWave = sin(uTime * 7.5 + finalPos.y * 5.0) * 0.5 + 0.5;
+      float shimmerWave = (uReducedMotion > 0.5) ? 0.8 : (sin(activeTime * 7.5 + finalPos.y * 5.0) * 0.5 + 0.5);
       lighting += shimmerWave * 0.45 * uSuccessShimmer;
       baseSize *= (1.0 + 0.30 * uSuccessShimmer);
     }
@@ -249,6 +272,7 @@ export const StippledBotanicalSculpture: React.FC<StippledBotanicalSculptureProp
         uSuccessShimmer: { value: 0.0 },
         uIsDark: { value: isDark ? 1.0 : 0.0 },
         uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+        uReducedMotion: { value: reducedMotion ? 1.0 : 0.0 },
       },
     });
     materialRef.current = material;
@@ -285,8 +309,8 @@ export const StippledBotanicalSculpture: React.FC<StippledBotanicalSculptureProp
       const delta = clock.getDelta();
       const elapsed = clock.getElapsedTime();
 
-      // Update uniforms
-      material.uniforms.uTime.value = elapsed;
+      // Update uniforms (frozen in reduced motion)
+      material.uniforms.uTime.value = reducedMotion ? 0.0 : elapsed;
 
       // 1. Entrance animation progression
       if (entranceProgressRef.current < 1.0) {
@@ -393,12 +417,14 @@ export const StippledBotanicalSculpture: React.FC<StippledBotanicalSculptureProp
   useEffect(() => {
     if (!materialRef.current) return;
     materialRef.current.uniforms.uIsDark.value = isDark ? 1.0 : 0.0;
+    materialRef.current.uniforms.uReducedMotion.value = reducedMotion ? 1.0 : 0.0;
     materialRef.current.uniforms.uBreezeAmp.value = reducedMotion ? 0.0 : 1.0;
     materialRef.current.uniforms.uPointerDisturb.value = reducedMotion ? 0.0 : 1.0;
 
     if (reducedMotion) {
       entranceProgressRef.current = 1.0;
       materialRef.current.uniforms.uEntranceProgress.value = 1.0;
+      materialRef.current.uniforms.uTime.value = 0.0;
     }
   }, [isDark, reducedMotion]);
 

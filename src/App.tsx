@@ -1,8 +1,18 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { FlowerType } from './config/recipients';
-import { InteractiveBotanicalStage } from './components/canvas/InteractiveBotanicalStage';
-import { Navbar } from './components/ui/Navbar';
-import { EntryCard } from './components/ui/EntryCard';
+import { FlowerType } from './config/recipients.ts';
+import { CarType } from './config/motorsport.ts';
+import { InteractiveBotanicalStage, AtmosphereMode } from './components/canvas/InteractiveBotanicalStage.tsx';
+import { Navbar } from './components/ui/Navbar.tsx';
+import { EntryCard } from './components/ui/EntryCard.tsx';
+import { ModeOptions, PortalMode } from './components/ui/ModeOptions.tsx';
+import { GiftMakerFlow } from './components/maker/GiftMakerFlow.tsx';
+import { GiftReceiverView } from './components/receiver/GiftReceiverView.tsx';
+import { PrivacyPolicy } from './components/legal/PrivacyPolicy.tsx';
+import { TermsOfService } from './components/legal/TermsOfService.tsx';
+import { NotFoundView } from './components/legal/NotFoundView.tsx';
+import { PublishedGift, getGiftByUsername } from './services/giftService.ts';
+
+type AppView = 'entry' | 'make' | 'receiver' | 'privacy' | 'terms' | 'not_found';
 
 export const App: React.FC = () => {
   // Theme state: default to device theme unless saved preference exists
@@ -29,8 +39,17 @@ export const App: React.FC = () => {
   // Pointer parallax coordinates (-1 to 1)
   const [pointer, setPointer] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
-  // Selected botanical flower (default: 'rose')
+  // Atmosphere preferences
+  const [atmosphereMode, setAtmosphereMode] = useState<AtmosphereMode>('botanical');
   const [selectedFlower, setSelectedFlower] = useState<FlowerType>('rose');
+  const [selectedCar, setSelectedCar] = useState<CarType>('open_wheel');
+
+  // Application View state
+  const [currentView, setCurrentView] = useState<AppView>('entry');
+  const [activeGift, setActiveGift] = useState<PublishedGift | null>(null);
+
+  // Success confirmation state for botanical shimmer
+  const [isSuccess, setIsSuccess] = useState<boolean>(false);
 
   // Sync theme with HTML document class & theme-color meta tag
   useEffect(() => {
@@ -70,21 +89,90 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('mousemove', handlePointerMove);
   }, [handlePointerMove]);
 
+  // URL & Route Handling
+  const handleRouteChange = useCallback(async () => {
+    const pathname = window.location.pathname.toLowerCase();
+    const hash = window.location.hash.toLowerCase();
+    const searchParams = new URLSearchParams(window.location.search);
+    const giftParam = searchParams.get('gift');
+
+    if (pathname === '/privacy') {
+      setCurrentView('privacy');
+      document.title = 'Privacy Policy · Celebria';
+    } else if (pathname === '/terms') {
+      setCurrentView('terms');
+      document.title = 'Terms of Service · Celebria';
+    } else if (giftParam) {
+      const gift = await getGiftByUsername(giftParam);
+      if (gift) {
+        setActiveGift(gift);
+        setCurrentView('receiver');
+        setAtmosphereMode(gift.atmosphereMode || 'botanical');
+        if (gift.flowerType) setSelectedFlower(gift.flowerType);
+        if (gift.carType) setSelectedCar(gift.carType);
+        document.title = `${gift.recipientName}'s Celebration · Celebria`;
+      } else {
+        setCurrentView('not_found');
+      }
+    } else if (pathname === '/' || pathname === '') {
+      if (hash === '#make') {
+        setCurrentView('make');
+        document.title = 'Make a Gift · Celebria';
+      } else {
+        setCurrentView('entry');
+        document.title = 'Celebria · Digital Celebration Experience';
+      }
+    } else {
+      // Nonexistent URL path
+      setCurrentView('not_found');
+      document.title = '404 - Sanctuary Not Found · Celebria';
+    }
+  }, []);
+
+  useEffect(() => {
+    handleRouteChange();
+    window.addEventListener('popstate', handleRouteChange);
+    return () => window.removeEventListener('popstate', handleRouteChange);
+  }, [handleRouteChange]);
+
+  const navigateTo = (view: AppView, path = '/') => {
+    setCurrentView(view);
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+    if (view === 'entry') {
+      document.title = 'Celebria · Digital Celebration Experience';
+      setActiveGift(null);
+      setIsSuccess(false);
+    } else if (view === 'privacy') {
+      document.title = 'Privacy Policy · Celebria';
+    } else if (view === 'terms') {
+      document.title = 'Terms of Service · Celebria';
+    } else if (view === 'make') {
+      document.title = 'Make a Gift · Celebria';
+    }
+  };
+
   // Toggle theme handler
   const handleToggleTheme = () => {
     setIsDark((prev) => {
       const next = !prev;
       try {
         localStorage.setItem('celebria_theme', next ? 'dark' : 'light');
-      } catch {
-        // Ignore localStorage write failures in private/restricted mode
-      }
+      } catch {}
       return next;
     });
   };
 
-  // Success confirmation state for botanical shimmer
-  const [isSuccess, setIsSuccess] = useState<boolean>(false);
+  // Open specific gift handler
+  const handleOpenGift = (gift: PublishedGift) => {
+    setActiveGift(gift);
+    setAtmosphereMode(gift.atmosphereMode || 'botanical');
+    if (gift.flowerType) setSelectedFlower(gift.flowerType);
+    if (gift.carType) setSelectedCar(gift.carType);
+    setCurrentView('receiver');
+    document.title = `${gift.recipientName}'s Celebration · Celebria`;
+  };
 
   return (
     <div
@@ -92,33 +180,120 @@ export const App: React.FC = () => {
         isDark ? 'bg-obsidian-950 text-slate-100' : 'bg-alabaster-50 text-slate-800'
       }`}
     >
-      {/* 1. Stippled Point-Cloud Botanical Sculpture Stage (Background Layer) */}
+      {/* 1. Stippled Point-Cloud Stage (Botanical or Motorsport Sculpture) */}
       <InteractiveBotanicalStage
+        atmosphereMode={atmosphereMode}
         flowerType={selectedFlower}
+        carType={selectedCar}
         isDark={isDark}
         reducedMotion={reducedMotion}
         pointer={pointer}
         isSuccess={isSuccess}
       />
 
-      {/* 2. Top Header Navigation: Celebria Brand + Flower Selector + Theme Toggle */}
+      {/* 2. Top Header Navigation: Celebria Brand + Flower/Car Selector + Theme Toggle */}
       <Navbar
         isDark={isDark}
         onToggleTheme={handleToggleTheme}
+        atmosphereMode={atmosphereMode}
+        onSelectMode={setAtmosphereMode}
         selectedFlower={selectedFlower}
         onSelectFlower={setSelectedFlower}
+        selectedCar={selectedCar}
+        onSelectCar={setSelectedCar}
+        onLogoClick={() => navigateTo('entry', '/')}
       />
 
-      {/* 3. Main Center Entry: Editorial Minimal Floating Glass Pill */}
-      <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
-        <EntryCard
-          isDark={isDark}
-          selectedFlower={selectedFlower}
-          onSelectFlower={setSelectedFlower}
-          reducedMotion={reducedMotion}
-          onSuccessStateChange={setIsSuccess}
-        />
+      {/* 3. Main Dynamic Content Stage */}
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-6 sm:py-10">
+        {/* VIEW: 404 NOT FOUND */}
+        {currentView === 'not_found' && (
+          <NotFoundView onBack={() => navigateTo('entry', '/')} isDark={isDark} />
+        )}
+
+        {/* VIEW: PRIVACY POLICY */}
+        {currentView === 'privacy' && (
+          <PrivacyPolicy onBack={() => navigateTo('entry', '/')} isDark={isDark} />
+        )}
+
+        {/* VIEW: TERMS OF SERVICE */}
+        {currentView === 'terms' && (
+          <TermsOfService onBack={() => navigateTo('entry', '/')} isDark={isDark} />
+        )}
+
+        {/* VIEW: RECEIVER CELEBRATION VIEW */}
+        {currentView === 'receiver' && activeGift && (
+          <GiftReceiverView
+            gift={activeGift}
+            onBack={() => navigateTo('entry', '/')}
+            isDark={isDark}
+          />
+        )}
+
+        {/* VIEW: STEP-BY-STEP GIFT MAKER FLOW */}
+        {currentView === 'make' && (
+          <GiftMakerFlow
+            isDark={isDark}
+            onClose={() => navigateTo('entry', '/')}
+            onPreviewAtmosphere={(mode, flw, car) => {
+              setAtmosphereMode(mode);
+              setSelectedFlower(flw);
+              setSelectedCar(car);
+            }}
+          />
+        )}
+
+        {/* VIEW: DEFAULT ENTRY (RECEIVE A GIFT + MAKE A GIFT OPTIONS) */}
+        {currentView === 'entry' && (
+          <div className="w-full flex flex-col items-center">
+            {/* Preserved Floating Glass Pill Entry Card */}
+            <EntryCard
+              isDark={isDark}
+              selectedFlower={selectedFlower}
+              onSelectFlower={setSelectedFlower}
+              reducedMotion={reducedMotion}
+              onSuccessStateChange={setIsSuccess}
+              onOpenGift={handleOpenGift}
+            />
+
+            {/* Two Clear Options: Receive a Gift & Make a Gift */}
+            <ModeOptions
+              currentMode="receive"
+              onSelectMode={(mode: PortalMode) => {
+                if (mode === 'make') {
+                  navigateTo('make', '#make');
+                } else {
+                  navigateTo('entry', '/');
+                }
+              }}
+              isDark={isDark}
+            />
+          </div>
+        )}
       </main>
+
+      {/* 4. Delicate Privacy & Legal Footer */}
+      <footer className="relative z-10 w-full max-w-7xl mx-auto px-4 py-4 text-center text-xs text-slate-400">
+        <div className="flex items-center justify-center gap-4 flex-wrap">
+          <span>Celebria © 2026</span>
+          <span className="opacity-40">·</span>
+          <button
+            type="button"
+            onClick={() => navigateTo('privacy', '/privacy')}
+            className="hover:text-emerald-400 transition-colors cursor-pointer"
+          >
+            Privacy Policy
+          </button>
+          <span className="opacity-40">·</span>
+          <button
+            type="button"
+            onClick={() => navigateTo('terms', '/terms')}
+            className="hover:text-emerald-400 transition-colors cursor-pointer"
+          >
+            Terms of Service
+          </button>
+        </div>
+      </footer>
     </div>
   );
 };

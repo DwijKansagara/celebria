@@ -92,8 +92,9 @@ const fragmentShader = `
     float dist = length(uv - 0.5);
     float vignette = smoothstep(0.92, 0.2, dist);
 
-    // High-fashion subtle film grain (calibrated around 8%-12% texture)
-    float grain = (random(uv * 900.0 + fract(uTime * 8.0)) - 0.5);
+    // High-fashion subtle film grain (calibrated around 8%-12% texture, frozen in reduced motion)
+    float grainTime = (uReducedMotion > 0.5) ? 0.0 : fract(uTime * 8.0);
+    float grain = (random(uv * 900.0 + grainTime) - 0.5);
     float grainFactor = (uIsDark > 0.5) ? 0.045 : 0.028;
 
     vec3 finalColor = baseColor + ambientWash;
@@ -255,7 +256,7 @@ export const BotanicalShaderCanvas: React.FC<BotanicalShaderCanvasProps> = ({
       smoothPointer.current.y += (pointer.y - smoothPointer.current.y) * 0.05;
 
       if (materialRef.current) {
-        materialRef.current.uniforms.uTime.value = elapsed;
+        materialRef.current.uniforms.uTime.value = reducedMotion ? 0.0 : elapsed;
         materialRef.current.uniforms.uPointer.value.set(
           smoothPointer.current.x,
           smoothPointer.current.y

@@ -69,8 +69,10 @@ function lerpRgb(
  * Computes stem centerline at height y
  */
 export function getStemCenter(y: number): { x: number; z: number } {
-  const x = Math.sin((y + 0.6) * 1.15) * 0.055;
-  const z = Math.cos((y + 0.6) * 1.10) * 0.025;
+  // Let the stem curve naturally below, but gently align straight to (0, 0) as it meets the bloom receptacle (y >= 0.70)
+  const straightFactor = y > 0.70 ? Math.max(0, 1 - (y - 0.70) / 0.45) : 1.0;
+  const x = Math.sin((y + 0.6) * 1.15) * 0.055 * straightFactor;
+  const z = Math.cos((y + 0.6) * 1.10) * 0.025 * straightFactor;
   return { x, z };
 }
 
@@ -138,9 +140,9 @@ export function generateFlowerParticleSet(type: FlowerType, isDark: boolean): Pa
 
   // =========================================================================
   // 1. STEM PARTICLES: Indices 0 to 1799 (1,800 particles)
-  // Slender, dense cylinder from y = +0.75 (receptacle) down to y = -2.55
+  // Slender, dense cylinder from y = +1.15 (bloom receptacle) down to y = -2.55
   // =========================================================================
-  const stemTopY = 0.75;
+  const stemTopY = 1.15;
   const stemBottomY = -2.55;
   const stemLength = stemTopY - stemBottomY;
 
@@ -150,7 +152,10 @@ export function generateFlowerParticleSet(type: FlowerType, isDark: boolean): Pa
 
     const center = getStemCenter(y);
     const theta = i * 2.39996 + hash(i, 4) * 0.3; // Golden angle spiral
-    const radius = 0.030 + 0.006 * (1 - u * 0.4) + (hash(i, 5) - 0.5) * 0.005;
+
+    // Flaring botanical calyx receptacle as it meets the base of the flower bloom
+    const calyxFlare = u > 0.90 ? Math.pow((u - 0.90) / 0.10, 1.8) * 0.045 : 0.0;
+    const radius = 0.030 + 0.006 * (1 - u * 0.4) + calyxFlare + (hash(i, 5) - 0.5) * 0.005;
 
     const nx = Math.cos(theta);
     const nz = Math.sin(theta);
@@ -461,7 +466,7 @@ export function generateFlowerParticleSet(type: FlowerType, isDark: boolean): Pa
           const cupAngle = pAngle + v * halfW * 2.4;
           const cupZ = Math.cos(cupAngle) * cupRadius;
           const cupX = Math.sin(cupAngle) * cupRadius;
-          const cupY = (u - 0.5) * 0.50;
+          const cupY = -0.25 + u * 0.50;
 
           const x = bloomCenter.x + cupX;
           const y = bloomCenter.y + cupY;
@@ -489,7 +494,7 @@ export function generateFlowerParticleSet(type: FlowerType, isDark: boolean): Pa
           const cupAngle = pAngle + v * halfW * 2.4;
           const cupZ = Math.cos(cupAngle) * cupRadius;
           const cupX = Math.sin(cupAngle) * cupRadius;
-          const cupY = (u - 0.5) * 0.54;
+          const cupY = -0.27 + u * 0.54;
 
           const x = bloomCenter.x + cupX;
           const y = bloomCenter.y + cupY;
