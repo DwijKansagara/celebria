@@ -9,6 +9,7 @@ interface EntryCardProps {
   selectedFlower: FlowerType;
   onSelectFlower?: (flower: FlowerType) => void;
   reducedMotion: boolean;
+  onSuccessStateChange?: (isSuccess: boolean) => void;
 }
 
 export const EntryCard: React.FC<EntryCardProps> = ({
@@ -16,6 +17,7 @@ export const EntryCard: React.FC<EntryCardProps> = ({
   selectedFlower,
   onSelectFlower,
   reducedMotion,
+  onSuccessStateChange,
 }) => {
   const [usernameInput, setUsernameInput] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -33,6 +35,7 @@ export const EntryCard: React.FC<EntryCardProps> = ({
     if (recipient) {
       setErrorMessage(null);
       setRecognizedRecipient(recipient);
+      onSuccessStateChange?.(true);
       if (recipient.preferredFlower && onSelectFlower) {
         onSelectFlower(recipient.preferredFlower);
       }
@@ -49,6 +52,7 @@ export const EntryCard: React.FC<EntryCardProps> = ({
     setRecognizedRecipient(null);
     setErrorMessage(null);
     setUsernameInput('');
+    onSuccessStateChange?.(false);
   };
 
   return (

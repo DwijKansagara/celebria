@@ -83,18 +83,22 @@ export const App: React.FC = () => {
     });
   };
 
+  // Success confirmation state for botanical shimmer
+  const [isSuccess, setIsSuccess] = useState<boolean>(false);
+
   return (
     <div
       className={`relative min-h-screen flex flex-col justify-between overflow-x-hidden transition-colors duration-700 ${
         isDark ? 'bg-obsidian-950 text-slate-100' : 'bg-alabaster-50 text-slate-800'
       }`}
     >
-      {/* 1. Immersive Top-Down 3D Botanical Mandala Stage (Background Layer) */}
+      {/* 1. Stippled Point-Cloud Botanical Sculpture Stage (Background Layer) */}
       <InteractiveBotanicalStage
         flowerType={selectedFlower}
         isDark={isDark}
         reducedMotion={reducedMotion}
         pointer={pointer}
+        isSuccess={isSuccess}
       />
 
       {/* 2. Top Header Navigation: Celebria Brand + Flower Selector + Theme Toggle */}
@@ -112,6 +116,7 @@ export const App: React.FC = () => {
           selectedFlower={selectedFlower}
           onSelectFlower={setSelectedFlower}
           reducedMotion={reducedMotion}
+          onSuccessStateChange={setIsSuccess}
         />
       </main>
     </div>
