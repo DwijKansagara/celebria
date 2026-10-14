@@ -9,10 +9,12 @@ import { GiftMakerFlow } from './components/maker/GiftMakerFlow.tsx';
 import { GiftReceiverView } from './components/receiver/GiftReceiverView.tsx';
 import { PrivacyPolicy } from './components/legal/PrivacyPolicy.tsx';
 import { TermsOfService } from './components/legal/TermsOfService.tsx';
+import { CookiePolicy } from './components/legal/CookiePolicy.tsx';
+import { RefundPolicy } from './components/legal/RefundPolicy.tsx';
 import { NotFoundView } from './components/legal/NotFoundView.tsx';
 import { PublishedGift, getGiftByUsername } from './services/giftService.ts';
 
-type AppView = 'entry' | 'make' | 'receiver' | 'privacy' | 'terms' | 'not_found';
+type AppView = 'entry' | 'make' | 'receiver' | 'privacy' | 'terms' | 'cookies' | 'refund' | 'not_found';
 
 export const App: React.FC = () => {
   // Theme state: default to device theme unless saved preference exists
@@ -102,6 +104,12 @@ export const App: React.FC = () => {
     } else if (pathname === '/terms') {
       setCurrentView('terms');
       document.title = 'Terms of Service · Celebria';
+    } else if (pathname === '/cookies') {
+      setCurrentView('cookies');
+      document.title = 'Cookie Policy · Celebria';
+    } else if (pathname === '/refund') {
+      setCurrentView('refund');
+      document.title = 'Refund Policy · Celebria';
     } else if (giftParam) {
       const gift = await getGiftByUsername(giftParam);
       if (gift) {
@@ -148,6 +156,10 @@ export const App: React.FC = () => {
       document.title = 'Privacy Policy · Celebria';
     } else if (view === 'terms') {
       document.title = 'Terms of Service · Celebria';
+    } else if (view === 'cookies') {
+      document.title = 'Cookie Policy · Celebria';
+    } else if (view === 'refund') {
+      document.title = 'Refund Policy · Celebria';
     } else if (view === 'make') {
       document.title = 'Make a Gift · Celebria';
     }
@@ -225,6 +237,16 @@ export const App: React.FC = () => {
           <TermsOfService onBack={() => navigateTo('entry', '/')} isDark={isDark} />
         )}
 
+        {/* VIEW: COOKIE & STORAGE POLICY */}
+        {currentView === 'cookies' && (
+          <CookiePolicy onBack={() => navigateTo('entry', '/')} isDark={isDark} />
+        )}
+
+        {/* VIEW: REFUND POLICY */}
+        {currentView === 'refund' && (
+          <RefundPolicy onBack={() => navigateTo('entry', '/')} isDark={isDark} />
+        )}
+
         {/* VIEW: RECEIVER CELEBRATION VIEW */}
         {currentView === 'receiver' && activeGift && (
           <GiftReceiverView
@@ -278,8 +300,8 @@ export const App: React.FC = () => {
 
       {/* 4. Delicate Privacy & Legal Footer */}
       <footer className="relative z-10 w-full max-w-7xl mx-auto px-4 py-4 text-center text-xs text-slate-400">
-        <div className="flex items-center justify-center gap-4 flex-wrap">
-          <span>Celebria © 2026</span>
+        <div className="flex items-center justify-center gap-3 sm:gap-4 flex-wrap">
+          <span>Celebria © 2026 by Dwij Kansagara · Rajkot, Gujarat</span>
           <span className="opacity-40">·</span>
           <button
             type="button"
@@ -295,6 +317,22 @@ export const App: React.FC = () => {
             className="hover:text-emerald-400 transition-colors cursor-pointer"
           >
             Terms of Service
+          </button>
+          <span className="opacity-40">·</span>
+          <button
+            type="button"
+            onClick={() => navigateTo('cookies', '/cookies')}
+            className="hover:text-emerald-400 transition-colors cursor-pointer"
+          >
+            Cookie Policy
+          </button>
+          <span className="opacity-40">·</span>
+          <button
+            type="button"
+            onClick={() => navigateTo('refund', '/refund')}
+            className="hover:text-emerald-400 transition-colors cursor-pointer"
+          >
+            Refund Policy
           </button>
         </div>
       </footer>

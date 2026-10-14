@@ -90,6 +90,24 @@ export const TermsOfService: React.FC<TermsOfServiceProps> = ({ onBack, isDark }
               Celebria is provided as-is without warranties of any kind. While we implement strict security and storage measures, we encourage creators to maintain local backup copies of uploaded photographs.
             </p>
           </section>
+
+          <section className="space-y-2">
+            <h2 className="text-base font-semibold text-emerald-400">5. Governing Law & Jurisdiction</h2>
+            <p className="opacity-90">
+              These Terms shall be governed by and construed in accordance with the laws of India. Any disputes arising hereunder shall be subject to the exclusive jurisdiction of the competent courts in Rajkot, Gujarat, India.
+            </p>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-base font-semibold text-emerald-400">6. Developer Contact & Attribution</h2>
+            <p className="opacity-90">
+              Celebria is operated and developed by <strong>Dwij Kansagara</strong>, Rajkot, Gujarat, India.<br />
+              Public Work Email:{' '}
+              <a href="mailto:work.dwijkansagara@gmail.com" className="text-emerald-400 underline">
+                work.dwijkansagara@gmail.com
+              </a>
+            </p>
+          </section>
         </div>
       </div>
     </div>

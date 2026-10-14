@@ -95,9 +95,26 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ onBack, isDark }) 
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-semibold text-emerald-400">5. Contact</h2>
+            <h2 className="text-base font-semibold text-emerald-400">5. Compliance with India’s DPDP Act, 2023</h2>
             <p className="opacity-90">
-              For questions regarding Celebria privacy practices, please contact the administrator via the official project repository.
+              Under the Digital Personal Data Protection Act (DPDP Act), 2023 of India, you are recognized as a Data Principal:
+            </p>
+            <ul className="list-disc pl-5 space-y-1 opacity-80">
+              <li><strong>Data Fiduciary:</strong> Dwij Kansagara, based in Rajkot, Gujarat, India.</li>
+              <li><strong>Specified Purpose:</strong> Personal celebration gift presentation only. No commercial data aggregation or advertising profiling is conducted.</li>
+              <li><strong>Right to Erasure:</strong> Gifts and photographs can be erased instantaneously by the creator using the private Management Key, or by contacting the Data Fiduciary.</li>
+              <li><strong>Grievance Redressal:</strong> Any privacy questions or data requests may be directed to <a href="mailto:work.dwijkansagara@gmail.com" className="text-emerald-400 underline">work.dwijkansagara@gmail.com</a>. Grievances are reviewed and resolved promptly.</li>
+            </ul>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-base font-semibold text-emerald-400">6. Developer Contact & Business Details</h2>
+            <p className="opacity-90">
+              Celebria is crafted and maintained by <strong>Dwij Kansagara</strong>, Rajkot, Gujarat, India.<br />
+              Public Work Email:{' '}
+              <a href="mailto:work.dwijkansagara@gmail.com" className="text-emerald-400 underline">
+                work.dwijkansagara@gmail.com
+              </a>
             </p>
           </section>
         </div>
