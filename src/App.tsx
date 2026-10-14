@@ -167,9 +167,13 @@ export const App: React.FC = () => {
   // Open specific gift handler
   const handleOpenGift = (gift: PublishedGift) => {
     setActiveGift(gift);
-    setAtmosphereMode(gift.atmosphereMode || 'botanical');
-    if (gift.flowerType) setSelectedFlower(gift.flowerType);
-    if (gift.carType) setSelectedCar(gift.carType);
+    if (gift.atmosphereMode) {
+      setAtmosphereMode(gift.atmosphereMode);
+    }
+    // Do not clobber user's selected flower with Orchid or any override
+    if (gift.atmosphereMode === 'motorsport' && gift.carType) {
+      setSelectedCar(gift.carType);
+    }
     setCurrentView('receiver');
     document.title = `${gift.recipientName}'s Celebration · Celebria`;
   };
