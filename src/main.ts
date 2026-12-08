@@ -10,11 +10,13 @@ import {
   SILHOUETTE_BEAT_SEC,
   STAGE_H,
   STAGE_W,
+  TULIP_CUE_DELAY_SEC,
   WISH_MADE_SEC,
 } from './config';
 import { approach, clamp, easeOutCubic, lerp } from './math';
 import { CakeScene } from './scenes/cake';
 import { FireworksSystem } from './scenes/fireworks';
+import { MemoryReelController } from './scenes/memories';
 import { TulipScene } from './scenes/tulip';
 
 type SceneId =
@@ -25,7 +27,8 @@ type SceneId =
   | 'silhouette'
   | 'wish_made'
   | 'celebration'
-  | 'tulip';
+  | 'tulip'
+  | 'memories';
 
 interface Star {
   nx: number;
@@ -56,7 +59,10 @@ const tulipCue = document.getElementById('tulip-cue')!;
 const layerTulip = document.getElementById('layer-tulip')!;
 const tulipSubtitle = document.getElementById('tulip-subtitle')!;
 const tulipTitle = document.getElementById('tulip-title')!;
+const memoriesCue = document.getElementById('memories-cue')!;
+const layerMemories = document.getElementById('layer-memories')!;
 
+const hudTulip = document.getElementById('hud-tulip')!;
 const hudCelebration = document.getElementById('hud-celebration')!;
 const hudRestart = document.getElementById('hud-restart')!;
 const hudFullscreen = document.getElementById('hud-fullscreen')!;
@@ -78,6 +84,11 @@ const audio = new AudioEngine();
 const cake = new CakeScene();
 const fireworks = new FireworksSystem();
 const tulip = new TulipScene();
+const memoryReel = new MemoryReelController(layerMemories, {
+  onReplay: () => restart(),
+  onTulip: () => enterTulipFromMemories(),
+  onCelebration: () => enterCelebrationFromTulip(),
+});
 
 fireworks.onBurst = (intensity) => audio.playFireworkPop(intensity);
 
@@ -133,6 +144,7 @@ let totalTime = 0;
 let cakeSlideY = 720;
 let cakeOpacity = 0;
 let tulipOpacity = 0;
+let tulipOffsetY = 0;
 let skyDim = 0; // 0 = starry midnight, 1 = deep candlelight
 let silhouetteDim = 0; // 1 = near-black candle-out beat
 let spotlight = 0; // 1 = warm champagne spotlight
@@ -163,10 +175,20 @@ function setScene(next: SceneId): void {
   setVisible(layerWishMade, next === 'wish_made');
   setVisible(layerCelebration, next === 'celebration');
   setVisible(layerTulip, next === 'tulip');
+  setVisible(layerMemories, next === 'memories');
 
-  hudCelebration.classList.toggle('hud-hidden', next !== 'tulip');
+  hudTulip.classList.toggle('hud-hidden', next !== 'memories');
+  hudCelebration.classList.toggle('hud-hidden', next !== 'tulip' && next !== 'memories');
   if (next !== 'celebration') {
     tulipCue.classList.remove('is-ready');
+  }
+  if (next !== 'tulip') {
+    memoriesCue.classList.remove('is-ready');
+  }
+  if (next === 'memories') {
+    memoryReel.open();
+  } else {
+    memoryReel.close();
   }
 }
 
@@ -174,10 +196,12 @@ function restart(): void {
   cake.reset();
   fireworks.reset();
   tulip.reset();
+  memoryReel.close();
 
   cakeSlideY = 720;
   cakeOpacity = 0;
   tulipOpacity = 0;
+  tulipOffsetY = 0;
   skyDim = 0;
   silhouetteDim = 0;
   spotlight = 0;
@@ -215,10 +239,11 @@ function startExperience(): void {
 }
 
 function enterCelebrationFromTulip(): void {
-  if (scene !== 'tulip') return;
+  if (scene !== 'tulip' && scene !== 'memories') return;
   confettiOpacity = 1;
   cakeOpacity = 1;
   tulipOpacity = 0;
+  tulipOffsetY = 0;
   cakeSlideY = 0;
   fireworks.spawnInitialConfetti();
   fireworks.launchRocket(false);
@@ -232,11 +257,24 @@ function enterCelebrationFromTulip(): void {
 function enterTulipFinale(): void {
   if (scene !== 'celebration') return;
   tulip.reset();
+  tulipOffsetY = 0;
   setScene('tulip');
   try {
     audio.unlock();
     audio.playTulipArpeggio();
   } catch {}
+}
+
+function enterMemoriesReel(): void {
+  if (scene !== 'tulip') return;
+  setScene('memories');
+}
+
+function enterTulipFromMemories(): void {
+  if (scene !== 'memories') return;
+  tulipOffsetY = 0;
+  setScene('tulip');
+  memoriesCue.classList.add('is-ready');
 }
 
 function toggleFullscreen(): void {
@@ -272,9 +310,17 @@ hudCelebration.addEventListener('click', (e) => {
   e.stopPropagation();
   enterCelebrationFromTulip();
 });
+hudTulip.addEventListener('click', (e) => {
+  e.stopPropagation();
+  enterTulipFromMemories();
+});
 tulipCue.addEventListener('click', (e) => {
   e.stopPropagation();
   enterTulipFinale();
+});
+memoriesCue.addEventListener('click', (e) => {
+  e.stopPropagation();
+  enterMemoriesReel();
 });
 
 // Keyboard Controls
@@ -296,9 +342,24 @@ window.addEventListener('keydown', (e) => {
     toggleSound();
     return;
   }
-  if (key === 'b' && scene === 'tulip') {
+  if (key === 'b' && (scene === 'tulip' || scene === 'memories')) {
     e.preventDefault();
     enterCelebrationFromTulip();
+    return;
+  }
+  if (key === 't' && scene === 'memories') {
+    e.preventDefault();
+    enterTulipFromMemories();
+    return;
+  }
+  if (scene === 'memories' && e.key === 'ArrowLeft') {
+    e.preventDefault();
+    memoryReel.prev();
+    return;
+  }
+  if (scene === 'memories' && e.key === 'ArrowRight') {
+    e.preventDefault();
+    memoryReel.next();
     return;
   }
   if (key === 'enter' || e.code === 'Space') {
@@ -310,6 +371,11 @@ window.addEventListener('keydown', (e) => {
     if (scene === 'celebration' && key === 'enter' && tulipCue.classList.contains('is-ready')) {
       e.preventDefault();
       enterTulipFinale();
+      return;
+    }
+    if (scene === 'tulip' && key === 'enter' && memoriesCue.classList.contains('is-ready')) {
+      e.preventDefault();
+      enterMemoriesReel();
       return;
     }
     if (e.code === 'Space' && scene === 'hold_wish') {
@@ -542,8 +608,23 @@ function updateTimeline(dt: number): void {
     cakeOpacity = approach(cakeOpacity, 0, 3.2, dt);
     confettiOpacity = approach(confettiOpacity, 0.16, 1.4, dt);
     tulipOpacity = approach(tulipOpacity, 1, 2.8, dt);
+    tulipOffsetY = approach(tulipOffsetY, 0, 3.2, dt);
     spotlight = approach(spotlight, 0.72, 2, dt);
     skyDim = approach(skyDim, 0.25, 2, dt);
+
+    if (sceneTime >= TULIP_CUE_DELAY_SEC && !memoriesCue.classList.contains('is-ready')) {
+      memoriesCue.classList.add('is-ready');
+    }
+    return;
+  }
+
+  if (scene === 'memories') {
+    // Tulip drifts down into soft backlit silhouette; starry sky & golden motes remain alive
+    tulipOffsetY = approach(tulipOffsetY, 180, 2.2, dt);
+    tulipOpacity = approach(tulipOpacity, 0.08, 2.4, dt);
+    confettiOpacity = approach(confettiOpacity, 0.1, 1.8, dt);
+    spotlight = approach(spotlight, 0.48, 2, dt);
+    skyDim = approach(skyDim, 0.18, 2, dt);
   }
 }
 
@@ -633,8 +714,11 @@ function frame(now: number): void {
 
   cake.update(dt, totalTime, scene === 'hold_wish' && holdingInput, holdProgress, cx, cakeBaseY);
   fireworks.update(dt, totalTime, scene === 'celebration', scene === 'tulip');
-  if (scene === 'tulip') {
-    tulip.update(dt, totalTime, sceneTime, cx, 775 - 295);
+  if (scene === 'tulip' || scene === 'memories') {
+    tulip.update(dt, totalTime, scene === 'tulip' ? sceneTime : 4, cx, 775 + tulipOffsetY - 295);
+  }
+  if (scene === 'memories') {
+    memoryReel.update(dt);
   }
 
   // Render HiDPI canvas
@@ -664,7 +748,7 @@ function frame(now: number): void {
   );
 
   if (scene === 'tulip' || tulipOpacity > 0.01) {
-    tulip.draw(ctx, cx, 775, totalTime, sceneTime, tulipOpacity);
+    tulip.draw(ctx, cx, 775 + tulipOffsetY, totalTime, scene === 'tulip' ? sceneTime : 4, tulipOpacity);
   }
 
   ctx.restore();

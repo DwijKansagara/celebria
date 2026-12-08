@@ -469,3 +469,456 @@ body {
     padding: 8px 6px;
   }
 }
+
+/* Scene 8: Birthday Memory Reel */
+.memories-cue {
+  margin-top: 18px;
+}
+
+.layer-memories {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 48px 56px;
+  gap: 24px;
+  pointer-events: none;
+}
+
+.layer-memories.is-visible {
+  pointer-events: auto;
+}
+
+.memories-stage {
+  width: min(1140px, 100%);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.memory-aperture-wrap {
+  position: relative;
+  width: 52%;
+  max-width: 440px;
+  height: min(68dvh, 660px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.memory-aperture-halo {
+  position: absolute;
+  inset: -14%;
+  background: radial-gradient(circle at center, rgba(236, 200, 140, 0.2), rgba(234, 176, 90, 0.06) 45%, transparent 72%);
+  pointer-events: none;
+}
+
+.memory-aperture {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(234, 176, 90, 0.34);
+  background: #040815;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.memory-aperture:active {
+  cursor: grabbing;
+}
+
+.memory-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.memory-track.is-dragging {
+  transition: none;
+}
+
+.memory-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transform: scale(0.94);
+  opacity: 0.45;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+}
+
+.memory-slide.is-active {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.memory-slide img,
+.memory-slide video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .memory-slide.is-active img {
+    animation: ken-burns 7.2s ease-out forwards;
+  }
+}
+
+@keyframes ken-burns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.055);
+  }
+}
+
+.memory-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 58%, rgba(2, 5, 16, 0.56) 100%),
+    linear-gradient(180deg, rgba(2, 5, 16, 0.22) 0%, transparent 18%, transparent 82%, rgba(2, 5, 16, 0.38) 100%);
+}
+
+.video-hairline-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+}
+
+.video-micro-btn {
+  background: rgba(2, 5, 16, 0.55);
+  border: 1px solid rgba(234, 176, 90, 0.32);
+  color: rgba(245, 237, 217, 0.84);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.video-micro-btn:hover,
+.video-micro-btn:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold-light);
+  outline: none;
+}
+
+/* Editorial Text Column */
+.memory-editorial {
+  width: 42%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  transition: opacity 0.45s ease;
+}
+
+.layer-memories.is-finale-active .memory-editorial {
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+.memory-eyebrow {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.memory-hairline {
+  width: 40px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), rgba(234, 176, 90, 0.2));
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+
+.memory-hairline.is-drawn {
+  transform: scaleX(1);
+}
+
+.memory-message {
+  text-align: left;
+  font-size: clamp(1.42rem, 2.2vw, 1.95rem);
+  line-height: 1.42;
+  color: var(--ivory);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.55s ease 0.12s, transform 0.55s ease 0.12s;
+}
+
+.memory-message.is-revealed {
+  opacity: 0.96;
+  transform: translateY(0);
+}
+
+.memory-nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 8px;
+}
+
+.memory-nav-btn {
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: rgba(236, 200, 140, 0.72);
+  cursor: pointer;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.memory-nav-btn:hover:not(:disabled),
+.memory-nav-btn:focus-visible:not(:disabled) {
+  color: var(--gold-light);
+  outline: none;
+}
+
+.memory-nav-btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.memory-auto-btn {
+  margin-left: 8px;
+  color: rgba(245, 237, 217, 0.48);
+}
+
+.memory-auto-btn.is-off {
+  color: rgba(245, 237, 217, 0.28);
+}
+
+/* Slide 09: Intimate Birthday Finale Card */
+.memory-finale-slide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 28px;
+  text-align: center;
+  background: radial-gradient(circle at center, rgba(236, 200, 140, 0.12) 0%, rgba(4, 8, 21, 0.96) 72%);
+}
+
+.finale-ornament {
+  margin-bottom: 18px;
+}
+
+.finale-mini-tulip {
+  display: block;
+  width: 22px;
+  height: 22px;
+  background: var(--gold);
+  clip-path: polygon(50% 0%, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0% 50%, 37% 37%);
+  filter: drop-shadow(0 0 12px rgba(234, 176, 90, 0.7));
+}
+
+.finale-headline {
+  font-size: clamp(1.5rem, 2.4vw, 2.15rem);
+  letter-spacing: 0.14em;
+  margin-bottom: 16px;
+}
+
+.finale-note {
+  font-size: clamp(1.1rem, 1.5vw, 1.38rem);
+  line-height: 1.55;
+  max-width: 340px;
+  color: rgba(245, 237, 217, 0.94);
+  margin-bottom: 24px;
+}
+
+.finale-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  color: rgba(236, 200, 140, 0.55);
+}
+
+.finale-link {
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  color: rgba(236, 200, 140, 0.78);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(234, 176, 90, 0.32);
+}
+
+.finale-link:hover,
+.finale-link:focus-visible {
+  color: var(--gold-light);
+  outline: none;
+}
+
+/* Bottom Sliding Filmstrip Window */
+.filmstrip-window {
+  width: min(560px, 92vw);
+  height: 64px;
+  overflow: hidden;
+  position: relative;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+.filmstrip-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.filmstrip-frame {
+  position: relative;
+  width: 42px;
+  height: 58px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid rgba(234, 176, 90, 0.14);
+  background: #070c1c;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.38;
+  transition: opacity 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+}
+
+.filmstrip-frame.is-active {
+  opacity: 1;
+  border-color: var(--gold);
+  transform: scale(1.04);
+}
+
+.filmstrip-frame img,
+.filmstrip-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.filmstrip-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gold-light);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 2;
+}
+
+.filmstrip-play-dot {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(245, 237, 217, 0.86);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+}
+
+.filmstrip-finale-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.filmstrip-star {
+  width: 14px;
+  height: 14px;
+  background: var(--gold);
+  clip-path: polygon(50% 0%, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0% 50%, 37% 37%);
+}
+
+@media (max-width: 899px) {
+  .layer-memories {
+    padding: 14px 16px 46px;
+    gap: 10px;
+    justify-content: space-between;
+  }
+
+  .memories-stage {
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .memory-aperture-wrap {
+    width: min(76vw, 310px);
+    height: 52dvh;
+    max-height: 440px;
+  }
+
+  .memory-editorial {
+    width: 100%;
+    max-width: 350px;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+  }
+
+  .memory-eyebrow {
+    font-size: 11px;
+  }
+
+  .memory-hairline {
+    transform-origin: center center;
+  }
+
+  .memory-message {
+    text-align: center;
+    font-size: 1.08rem;
+    line-height: 1.32;
+  }
+
+  .memory-nav {
+    margin-top: 2px;
+    gap: 14px;
+  }
+
+  .filmstrip-window {
+    height: 50px;
+  }
+
+  .filmstrip-frame {
+    width: 34px;
+    height: 46px;
+  }
+}

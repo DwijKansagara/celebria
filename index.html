@@ -78,11 +78,41 @@
         <div class="tulip-lockup">
           <p id="tulip-subtitle" class="ivory-italic tulip-subtitle">I remember your favorite flower.</p>
           <h2 id="tulip-title" class="gold-foil display-md" data-text="A TULIP FOR KAVYA">A TULIP FOR KAVYA</h2>
+          <button id="memories-cue" type="button" class="tulip-cue memories-cue" aria-label="A few of my favorite moments of you">
+            <span class="tulip-cue-star" aria-hidden="true"></span>
+            <span class="ivory-italic">A few of my favorite moments of you &rarr;</span>
+          </button>
         </div>
       </section>
     </main>
 
+    <!-- Scene 8: Birthday Memory Reel (Responsive Full-Viewport Stage) -->
+    <section id="layer-memories" class="layer layer-memories" aria-hidden="true" aria-label="Birthday Memory Reel">
+      <div class="memories-stage">
+        <div class="memory-aperture-wrap">
+          <div class="memory-aperture-halo" aria-hidden="true"></div>
+          <div class="memory-aperture">
+            <div class="memory-track"></div>
+          </div>
+        </div>
+        <aside class="memory-editorial">
+          <p class="memory-eyebrow"></p>
+          <div class="memory-hairline" aria-hidden="true"></div>
+          <p class="ivory-italic memory-message"></p>
+          <div class="memory-nav">
+            <button id="memory-prev" type="button" class="memory-nav-btn">&larr; prev</button>
+            <button id="memory-next" type="button" class="memory-nav-btn">next &rarr;</button>
+            <button id="memory-auto" type="button" class="memory-nav-btn memory-auto-btn">auto-glide on</button>
+          </div>
+        </aside>
+      </div>
+      <nav class="filmstrip-window" aria-label="Memory filmstrip">
+        <div class="filmstrip-track"></div>
+      </nav>
+    </section>
+
     <footer class="micro-hud" aria-label="Experience controls">
+      <button id="hud-tulip" type="button" class="hud-hint hud-hidden" data-action="tulip">T tulip</button>
       <button id="hud-celebration" type="button" class="hud-hint hud-hidden" data-action="celebration">B celebration</button>
       <button id="hud-restart" type="button" class="hud-hint" data-action="restart">R restart</button>
       <button id="hud-fullscreen" type="button" class="hud-hint" data-action="fullscreen">F fullscreen</button>
