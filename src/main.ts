@@ -669,8 +669,7 @@ function frame(now: number): void {
 
   ctx.restore();
 
-  setScene('title');
-requestAnimationFrame(frame);
+  requestAnimationFrame(frame);
 }
 
 setScene('title');
