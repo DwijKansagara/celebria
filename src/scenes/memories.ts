@@ -197,30 +197,56 @@ export class MemoryReelController {
 
     const finaleInner = document.createElement('div');
     finaleInner.className = 'c-card-inner c-finale-inner';
-    finaleInner.innerHTML = `
-      <div class="finale-tulip-doodle">${MINI_TULIP_SVG}</div>
-      <p class="finale-eyebrow">${MEMORY_FINALE.eyebrow}</p>
-      <h2 class="gold-foil finale-headline" data-text="${MEMORY_FINALE.headline}">${MEMORY_FINALE.headline}</h2>
-      <p class="finale-note">${MEMORY_FINALE.note}</p>
-      <p class="finale-signoff">${MEMORY_FINALE.signoff}</p>
-      <div class="finale-links">
-        <button type="button" class="finale-link" data-finale-action="replay">Replay candles (R)</button>
-        <span aria-hidden="true">&middot;</span>
-        <button type="button" class="finale-link" data-finale-action="tulip">Back to tulip (T)</button>
-        <span aria-hidden="true">&middot;</span>
-        <button type="button" class="finale-link" data-finale-action="celebration">Fireworks (B)</button>
-      </div>
-    `;
 
-    finaleInner.querySelectorAll('[data-finale-action]').forEach((btn) => {
+    const doodle = document.createElement('div');
+    doodle.className = 'finale-tulip-doodle';
+    doodle.innerHTML = MINI_TULIP_SVG;
+
+    const eyebrow = document.createElement('p');
+    eyebrow.className = 'finale-eyebrow';
+    eyebrow.textContent = MEMORY_FINALE.eyebrow;
+
+    const headline = document.createElement('h2');
+    headline.className = 'gold-foil finale-headline';
+    headline.textContent = MEMORY_FINALE.headline;
+    headline.setAttribute('data-text', MEMORY_FINALE.headline);
+
+    const note = document.createElement('p');
+    note.className = 'finale-note';
+    note.textContent = MEMORY_FINALE.note;
+
+    const signoff = document.createElement('p');
+    signoff.className = 'finale-signoff';
+    signoff.textContent = MEMORY_FINALE.signoff;
+
+    const links = document.createElement('div');
+    links.className = 'finale-links';
+    const actions: Array<{ action: string; label: string }> = [
+      { action: 'replay', label: 'Replay candles (R)' },
+      { action: 'tulip', label: 'Back to tulip (T)' },
+      { action: 'celebration', label: 'Fireworks (B)' },
+    ];
+    actions.forEach((item, i) => {
+      if (i > 0) {
+        const dot = document.createElement('span');
+        dot.setAttribute('aria-hidden', 'true');
+        dot.textContent = '·';
+        links.appendChild(dot);
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'finale-link';
+      btn.textContent = item.label;
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const act = (btn as HTMLElement).dataset.finaleAction;
-        if (act === 'replay') this.callbacks.onReplay();
-        else if (act === 'tulip') this.callbacks.onTulip();
-        else if (act === 'celebration') this.callbacks.onCelebration();
+        if (item.action === 'replay') this.callbacks.onReplay();
+        else if (item.action === 'tulip') this.callbacks.onTulip();
+        else this.callbacks.onCelebration();
       });
+      links.appendChild(btn);
     });
+
+    finaleInner.append(doodle, eyebrow, headline, note, signoff, links);
 
     finaleCard.addEventListener('click', (e) => {
       if (this.dragMoved) return;
