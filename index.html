@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <title>Make a Wish, Kavya — Celebria</title>
@@ -86,29 +86,28 @@
       </section>
     </main>
 
-    <!-- Scene 8: Birthday Memory Reel (Responsive Full-Viewport Stage) -->
+    <!-- Scene 8: Doomsday-Inspired Multi-Card 3D Carousel + Cute Birthday Vibe -->
     <section id="layer-memories" class="layer layer-memories" aria-hidden="true" aria-label="Birthday Memory Reel">
-      <div class="memories-stage">
-        <div class="memory-aperture-wrap">
-          <div class="memory-aperture-halo" aria-hidden="true"></div>
-          <div class="memory-aperture">
-            <div class="memory-track"></div>
-          </div>
-        </div>
-        <aside class="memory-editorial">
-          <p class="memory-eyebrow"></p>
-          <div class="memory-hairline" aria-hidden="true"></div>
-          <p class="ivory-italic memory-message"></p>
-          <div class="memory-nav">
-            <button id="memory-prev" type="button" class="memory-nav-btn">&larr; prev</button>
-            <button id="memory-next" type="button" class="memory-nav-btn">next &rarr;</button>
-            <button id="memory-auto" type="button" class="memory-nav-btn memory-auto-btn">auto-glide on</button>
-          </div>
-        </aside>
+      <div class="carousel-stage">
+        <div class="carousel-track"></div>
       </div>
-      <nav class="filmstrip-window" aria-label="Memory filmstrip">
-        <div class="filmstrip-track"></div>
-      </nav>
+
+      <div class="memory-caption-bar">
+        <p class="memory-tag"></p>
+        <p class="memory-note"></p>
+      </div>
+
+      <div class="carousel-controls-bar">
+        <div class="carousel-segments" role="tablist" aria-label="Memory slides"></div>
+        <div class="carousel-progress-track" aria-hidden="true">
+          <div class="carousel-progress-fill"></div>
+        </div>
+        <div class="memory-nav">
+          <button id="memory-prev" type="button" class="memory-nav-btn">&larr; prev</button>
+          <button id="memory-auto" type="button" class="memory-nav-btn memory-auto-btn">auto-glide on</button>
+          <button id="memory-next" type="button" class="memory-nav-btn">next &rarr;</button>
+        </div>
+      </div>
     </section>
 
     <footer class="micro-hud" aria-label="Experience controls">

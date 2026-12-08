@@ -38,8 +38,8 @@ export interface MemorySlide {
   id: string;
   type: 'image' | 'video';
   src: string;
-  label: string;
-  message: string;
+  tag: string;
+  note: string;
   objectPosition?: string;
 }
 
@@ -48,70 +48,71 @@ export const MEMORIES: MemorySlide[] = [
     id: 'fairy-red',
     type: 'image',
     src: '/memories/01-fairy-red.jpg',
-    label: '01 / 08 · FAIRY LIGHTS',
-    message: 'All those fairy lights behind you, and somehow you still outshone every single one of them.',
+    tag: 'fairy light era',
+    note: 'pretty unfair how you look this good without even trying',
     objectPosition: 'center 18%',
   },
   {
     id: 'fairy-black',
     type: 'image',
     src: '/memories/02-fairy-black.jpg',
-    label: '02 / 08 · THE SIGNATURE POUT',
-    message: 'Ten out of ten outfit, one hundred out of ten dramatic pout. Never stop doing this face.',
+    tag: 'certified pout',
+    note: '10/10 outfit, 1000/10 dramatic pout. never stop making this face',
     objectPosition: 'center 20%',
   },
   {
     id: 'mirror-fit',
     type: 'video',
     src: '/memories/03-mirror-fit.mp4',
-    label: '03 / 08 · MAIN CHARACTER',
-    message: 'Just a quick mirror check to confirm what I already knew—you make effortless look unfair.',
+    tag: 'fit check approved',
+    note: 'that little hair fix + shy wave at the end gets me every time',
     objectPosition: 'center 22%',
   },
   {
     id: 'sunlit-smile',
     type: 'image',
     src: '/memories/04-sunlit-smile.jpg',
-    label: '04 / 08 · GOLDEN HOUR',
-    message: 'Honestly, this smile right here is my favorite view in the entire world.',
+    tag: 'my fav smile',
+    note: 'no filter, no drama—just my actual favorite view',
     objectPosition: 'center 22%',
   },
   {
     id: 'red-tee-reel',
     type: 'video',
     src: '/memories/05-red-tee-reel.mp4',
-    label: '05 / 08 · CHAOS & CHARM',
-    message: 'Zero effort, maximum cuteness. Even your most random camera-roll clips turn into my favorites.',
+    tag: 'camera roll gold',
+    note: 'your random mirror clips somehow end up being my favorite videos',
     objectPosition: 'center 24%',
   },
   {
     id: 'cozy-pout',
     type: 'image',
     src: '/memories/06-cozy-pout.jpg',
-    label: '06 / 08 · COZY MODE',
-    message: 'Even your slightly grumpy face is somehow the cutest thing saved on my phone.',
+    tag: 'grumpy cute mode',
+    note: "even when you're slightly annoyed you're still the cutest person I know",
     objectPosition: 'center 24%',
   },
   {
     id: 'tiny-smile',
     type: 'video',
     src: '/memories/07-tiny-smile.mp4',
-    label: '07 / 08 · THAT LITTLE SMILE',
-    message: 'Wait for the exact second you break character and smile—gets me every single time.',
+    tag: 'wait for it...',
+    note: 'the exact second you fail to stay serious and smile >>>',
     objectPosition: 'center 24%',
   },
   {
     id: 'dreamy-laugh',
     type: 'video',
     src: '/memories/08-dreamy-laugh.mp4',
-    label: '08 / 08 · ALWAYS YOU',
-    message: 'Here is to another year of your laugh, your chaotic clips, and everything that makes you, you.',
+    tag: 'always you',
+    note: "here's to another year of your laugh, your chaos, and being mine to annoy",
     objectPosition: 'center 25%',
   },
 ];
 
 export const MEMORY_FINALE = {
-  eyebrow: '09 / 09 · ALWAYS YOURS',
-  headline: `HAPPY BIRTHDAY, ${RECIPIENT_NAME}`,
-  note: 'Thank you for being my favorite person, my favorite distraction, and the easiest part of every day. Apun ki KIKHODI',
+  eyebrow: 'to my favorite human',
+  headline: 'HAPPY BIRTHDAY, KAVUU',
+  note: 'Thank you for being my favorite person, my favorite distraction, and the easiest part of every single day.',
+  signoff: '—  Kikhodii',
 };

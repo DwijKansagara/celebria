@@ -1,5 +1,5 @@
 import { MEMORIES, MEMORY_FINALE } from '../config';
-import { clamp } from '../math';
+import { approach, clamp } from '../math';
 
 export interface MemoryCallbacks {
   onReplay: () => void;
@@ -9,94 +9,110 @@ export interface MemoryCallbacks {
 
 const PHOTO_GLIDE_SEC = 6.5;
 
+const HEART_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.7-9.3-9.2C1.4 8 3.4 4.5 6.8 4.5c2 0 3.7 1.1 5.2 2.9 1.5-1.8 3.2-2.9 5.2-2.9 3.4 0 5.4 3.5 4.1 6.8-1.8 4.5-9.3 9.2-9.3 9.2Z"/></svg>`;
+
+const MINI_TULIP_SVG = `<svg viewBox="0 0 48 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 52 C24 41 23 33 24 25" stroke="#EAB05A" stroke-width="1.6" stroke-linecap="round"/><path d="M24 42 C18 39 14 33 15 27 C19 30 22 35 24 42Z" stroke="#ECC88C" stroke-width="1.3" stroke-linejoin="round"/><path d="M24 40 C30 37 34 31 33 25 C29 28 26 33 24 40Z" stroke="#ECC88C" stroke-width="1.3" stroke-linejoin="round"/><path d="M24 26 C17 24 14 15 17 7 C20 10 22 14 24 16 C26 14 28 10 31 7 C34 15 31 24 24 26Z" fill="rgba(242, 184, 190, 0.18)" stroke="#EAB05A" stroke-width="1.45" stroke-linejoin="round"/><path d="M24 26 C20 20 20 12 24 5 C28 12 28 20 24 26Z" stroke="#FFF1CC" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+
 export class MemoryReelController {
   private root: HTMLElement;
-  private track: HTMLElement;
-  private eyebrowEl: HTMLElement;
-  private hairlineEl: HTMLElement;
-  private messageEl: HTMLElement;
+  private stageEl: HTMLElement;
+  private trackEl: HTMLElement;
+  private captionBarEl: HTMLElement;
+  private tagEl: HTMLElement;
+  private noteEl: HTMLElement;
+  private segmentsEl: HTMLElement;
+  private progressFillEl: HTMLElement;
   private prevBtn: HTMLButtonElement;
   private nextBtn: HTMLButtonElement;
   private autoBtn: HTMLButtonElement;
-  private stripTrack: HTMLElement;
-  private aperture: HTMLElement;
 
-  private slideEls: HTMLElement[] = [];
+  private cardEls: HTMLElement[] = [];
+  private innerEls: HTMLElement[] = [];
   private videoEls = new Map<number, HTMLVideoElement>();
-  private stripItems: HTMLElement[] = [];
-  private stripProgressEls: HTMLElement[] = [];
+  private segmentBtns: HTMLButtonElement[] = [];
 
   private activeIndex = 0;
-  private totalSlides = MEMORIES.length + 1; // 8 memories + 1 finale card
+  private totalSlides = MEMORIES.length + 1; // 8 memories + Slide 09 finale card
   private isOpen = false;
   private autoGlide = true;
   private slideElapsed = 0;
+
+  private currentTrackX = 0;
+  private targetTrackX = 0;
   private dragStartX: number | null = null;
-  private dragDeltaX = 0;
+  private dragStartTrackX = 0;
+  private dragMoved = false;
   private wheelCooldown = 0;
+  private lastTapTime = 0;
   private callbacks: MemoryCallbacks;
 
   constructor(root: HTMLElement, callbacks: MemoryCallbacks) {
     this.root = root;
     this.callbacks = callbacks;
 
-    this.aperture = root.querySelector('.memory-aperture')!;
-    this.track = root.querySelector('.memory-track')!;
-    this.eyebrowEl = root.querySelector('.memory-eyebrow')!;
-    this.hairlineEl = root.querySelector('.memory-hairline')!;
-    this.messageEl = root.querySelector('.memory-message')!;
+    this.stageEl = root.querySelector('.carousel-stage')!;
+    this.trackEl = root.querySelector('.carousel-track')!;
+    this.captionBarEl = root.querySelector('.memory-caption-bar')!;
+    this.tagEl = root.querySelector('.memory-tag')!;
+    this.noteEl = root.querySelector('.memory-note')!;
+    this.segmentsEl = root.querySelector('.carousel-segments')!;
+    this.progressFillEl = root.querySelector('.carousel-progress-fill') as HTMLElement;
     this.prevBtn = root.querySelector('#memory-prev') as HTMLButtonElement;
     this.nextBtn = root.querySelector('#memory-next') as HTMLButtonElement;
     this.autoBtn = root.querySelector('#memory-auto') as HTMLButtonElement;
-    this.stripTrack = root.querySelector('.filmstrip-track')!;
 
-    this.buildSlides();
-    this.buildFilmstrip();
+    this.buildCards();
+    this.buildSegments();
     this.bindEvents();
     this.goTo(0, false);
   }
 
-  private buildSlides(): void {
-    this.track.innerHTML = '';
-    this.slideEls = [];
+  private buildCards(): void {
+    this.trackEl.innerHTML = '';
+    this.cardEls = [];
+    this.innerEls = [];
     this.videoEls.clear();
 
     MEMORIES.forEach((item, idx) => {
-      const slide = document.createElement('div');
-      slide.className = 'memory-slide';
-      slide.dataset.index = String(idx);
+      const card = document.createElement('article');
+      card.className = 'c-card';
+      card.dataset.index = String(idx);
+
+      const inner = document.createElement('div');
+      inner.className = 'c-card-inner';
 
       if (item.type === 'image') {
         const img = document.createElement('img');
         img.src = item.src;
-        img.alt = item.label;
+        img.alt = item.tag;
         img.loading = idx <= 2 ? 'eager' : 'lazy';
         img.decoding = 'async';
+        img.draggable = false;
         img.style.objectPosition = item.objectPosition || 'center 20%';
-        slide.appendChild(img);
+        inner.appendChild(img);
       } else {
         const video = document.createElement('video');
         video.src = item.src;
         video.muted = true;
+        video.defaultMuted = true;
         video.loop = true;
         video.playsInline = true;
         video.preload = 'metadata';
         video.style.objectPosition = item.objectPosition || 'center 22%';
-        slide.appendChild(video);
+        inner.appendChild(video);
         this.videoEls.set(idx, video);
 
-        // Minimal corner hairline unmute / pause controls
         const controls = document.createElement('div');
         controls.className = 'video-hairline-controls';
 
         const muteBtn = document.createElement('button');
         muteBtn.type = 'button';
         muteBtn.className = 'video-micro-btn';
-        muteBtn.textContent = 'unmute';
+        muteBtn.textContent = 'sound';
         muteBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           video.muted = !video.muted;
-          muteBtn.textContent = video.muted ? 'unmute' : 'muted';
+          muteBtn.textContent = video.muted ? 'sound' : 'muted';
         });
 
         const pauseBtn = document.createElement('button');
@@ -115,36 +131,88 @@ export class MemoryReelController {
         });
 
         controls.append(muteBtn, pauseBtn);
-        slide.appendChild(controls);
+        inner.appendChild(controls);
       }
 
       const vignette = document.createElement('div');
-      vignette.className = 'memory-vignette';
+      vignette.className = 'c-card-vignette';
       vignette.setAttribute('aria-hidden', 'true');
-      slide.appendChild(vignette);
+      inner.appendChild(vignette);
 
-      this.track.appendChild(slide);
-      this.slideEls.push(slide);
+      // Cute heart-sparkle button in bottom-right corner
+      const heartBtn = document.createElement('button');
+      heartBtn.type = 'button';
+      heartBtn.className = 'c-heart-btn';
+      heartBtn.setAttribute('aria-label', 'Send heart sparkles');
+      heartBtn.innerHTML = HEART_SVG;
+      heartBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        heartBtn.classList.add('is-loved');
+        const r = heartBtn.getBoundingClientRect();
+        this.spawnHeartBurst(inner, r.left + r.width / 2, r.top + r.height / 2);
+      });
+      inner.appendChild(heartBtn);
+
+      // Click side-peeking card to glide to it; double-tap active card for heart burst; hover micro-tilt
+      card.addEventListener('click', (e) => {
+        if (this.dragMoved) return;
+        const target = e.target as HTMLElement | null;
+        if (target && target.closest('button')) return;
+        if (idx !== this.activeIndex) {
+          this.pauseAutoGlide();
+          this.goTo(idx, true);
+          return;
+        }
+        const now = performance.now();
+        if (now - this.lastTapTime < 340) {
+          heartBtn.classList.add('is-loved');
+          this.spawnHeartBurst(inner, e.clientX, e.clientY);
+          this.lastTapTime = 0;
+        } else {
+          this.lastTapTime = now;
+        }
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        if (idx !== this.activeIndex || this.dragStartX !== null) return;
+        const r = card.getBoundingClientRect();
+        const nx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+        const ny = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+        inner.style.transform = `perspective(900px) rotateX(${(-ny * 3.5).toFixed(2)}deg) rotateY(${(nx * 4).toFixed(2)}deg)`;
+      });
+      card.addEventListener('pointerleave', () => {
+        inner.style.transform = '';
+      });
+
+      card.appendChild(inner);
+      this.trackEl.appendChild(card);
+      this.cardEls.push(card);
+      this.innerEls.push(inner);
     });
 
-    // Slide 09: Intimate Birthday Finale Card
-    const finale = document.createElement('div');
-    finale.className = 'memory-slide memory-finale-slide';
-    finale.innerHTML = `
-      <div class="finale-ornament" aria-hidden="true">
-        <span class="finale-mini-tulip"></span>
-      </div>
+    // Slide 09: Cute Final Birthday Keepsake Card inside the same carousel track
+    const finaleCard = document.createElement('article');
+    finaleCard.className = 'c-card c-finale-card';
+    finaleCard.dataset.index = String(MEMORIES.length);
+
+    const finaleInner = document.createElement('div');
+    finaleInner.className = 'c-card-inner c-finale-inner';
+    finaleInner.innerHTML = `
+      <div class="finale-tulip-doodle">${MINI_TULIP_SVG}</div>
+      <p class="finale-eyebrow">${MEMORY_FINALE.eyebrow}</p>
       <h2 class="gold-foil finale-headline" data-text="${MEMORY_FINALE.headline}">${MEMORY_FINALE.headline}</h2>
-      <p class="ivory-italic finale-note">${MEMORY_FINALE.note}</p>
+      <p class="finale-note">${MEMORY_FINALE.note}</p>
+      <p class="finale-signoff">${MEMORY_FINALE.signoff}</p>
       <div class="finale-links">
-        <button type="button" class="finale-link" data-finale-action="replay">Replay from the candles (R)</button>
+        <button type="button" class="finale-link" data-finale-action="replay">Replay candles (R)</button>
         <span aria-hidden="true">&middot;</span>
-        <button type="button" class="finale-link" data-finale-action="tulip">Back to your tulip (T)</button>
+        <button type="button" class="finale-link" data-finale-action="tulip">Back to tulip (T)</button>
         <span aria-hidden="true">&middot;</span>
-        <button type="button" class="finale-link" data-finale-action="celebration">Back to fireworks (B)</button>
+        <button type="button" class="finale-link" data-finale-action="celebration">Fireworks (B)</button>
       </div>
     `;
-    finale.querySelectorAll('[data-finale-action]').forEach((btn) => {
+
+    finaleInner.querySelectorAll('[data-finale-action]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const act = (btn as HTMLElement).dataset.finaleAction;
@@ -154,76 +222,61 @@ export class MemoryReelController {
       });
     });
 
-    this.track.appendChild(finale);
-    this.slideEls.push(finale);
+    finaleCard.addEventListener('click', (e) => {
+      if (this.dragMoved) return;
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('button')) return;
+      if (MEMORIES.length !== this.activeIndex) {
+        this.pauseAutoGlide();
+        this.goTo(MEMORIES.length, true);
+      }
+    });
+
+    finaleCard.appendChild(finaleInner);
+    this.trackEl.appendChild(finaleCard);
+    this.cardEls.push(finaleCard);
+    this.innerEls.push(finaleInner);
   }
 
-  private buildFilmstrip(): void {
-    this.stripTrack.innerHTML = '';
-    this.stripItems = [];
-    this.stripProgressEls = [];
-
-    MEMORIES.forEach((item, idx) => {
+  private buildSegments(): void {
+    this.segmentsEl.innerHTML = '';
+    this.segmentBtns = [];
+    for (let i = 0; i < this.totalSlides; i++) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'filmstrip-frame';
-      btn.setAttribute('aria-label', `View memory ${idx + 1}: ${item.label}`);
-
-      const progress = document.createElement('span');
-      progress.className = 'filmstrip-progress';
-      btn.appendChild(progress);
-
-      if (item.type === 'image') {
-        const img = document.createElement('img');
-        img.src = item.src;
-        img.alt = '';
-        img.loading = 'lazy';
-        img.style.objectPosition = item.objectPosition || 'center 20%';
-        btn.appendChild(img);
-      } else {
-        const video = document.createElement('video');
-        video.src = item.src;
-        video.muted = true;
-        video.playsInline = true;
-        video.preload = 'metadata';
-        video.style.objectPosition = item.objectPosition || 'center 22%';
-        btn.appendChild(video);
-
-        const dot = document.createElement('span');
-        dot.className = 'filmstrip-play-dot';
-        dot.setAttribute('aria-hidden', 'true');
-        btn.appendChild(dot);
-      }
-
+      btn.className = 'carousel-seg-pill';
+      btn.setAttribute(
+        'aria-label',
+        i < MEMORIES.length ? `Memory ${i + 1}: ${MEMORIES[i].tag}` : 'Birthday closing card',
+      );
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         this.pauseAutoGlide();
-        this.goTo(idx, true);
+        this.goTo(i, true);
       });
+      this.segmentsEl.appendChild(btn);
+      this.segmentBtns.push(btn);
+    }
+  }
 
-      this.stripTrack.appendChild(btn);
-      this.stripItems.push(btn);
-      this.stripProgressEls.push(progress);
-    });
+  private spawnHeartBurst(container: HTMLElement, clientX: number, clientY: number): void {
+    const rect = container.getBoundingClientRect();
+    const ox = clientX - rect.left;
+    const oy = clientY - rect.top;
 
-    // Finale 9th frame on strip
-    const finaleBtn = document.createElement('button');
-    finaleBtn.type = 'button';
-    finaleBtn.className = 'filmstrip-frame filmstrip-finale-frame';
-    finaleBtn.setAttribute('aria-label', 'View birthday closing note');
-    const finaleProg = document.createElement('span');
-    finaleProg.className = 'filmstrip-progress';
-    const star = document.createElement('span');
-    star.className = 'filmstrip-star';
-    finaleBtn.append(finaleProg, star);
-    finaleBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      this.pauseAutoGlide();
-      this.goTo(MEMORIES.length, true);
-    });
-    this.stripTrack.appendChild(finaleBtn);
-    this.stripItems.push(finaleBtn);
-    this.stripProgressEls.push(finaleProg);
+    for (let i = 0; i < 8; i++) {
+      const mote = document.createElement('span');
+      mote.className = i % 2 === 0 ? 'burst-heart' : 'burst-spark';
+      if (i % 2 === 0) mote.innerHTML = HEART_SVG;
+      const dx = (Math.random() - 0.5) * 86;
+      const dy = -48 - Math.random() * 68;
+      mote.style.left = `${ox}px`;
+      mote.style.top = `${oy}px`;
+      mote.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+      mote.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+      container.appendChild(mote);
+      window.setTimeout(() => mote.remove(), 950);
+    }
   }
 
   private bindEvents(): void {
@@ -244,50 +297,51 @@ export class MemoryReelController {
       this.autoBtn.classList.toggle('is-off', !this.autoGlide);
     });
 
-    // Pointer drag / touch swipe on aperture
-    this.aperture.addEventListener('pointerdown', (e) => {
+    this.stageEl.addEventListener('pointerdown', (e) => {
       const target = e.target as HTMLElement | null;
       if (target && target.closest('button')) return;
       this.dragStartX = e.clientX;
-      this.dragDeltaX = 0;
-      this.track.classList.add('is-dragging');
+      this.dragStartTrackX = this.currentTrackX;
+      this.dragMoved = false;
     });
 
     window.addEventListener('pointermove', (e) => {
       if (this.dragStartX === null || !this.isOpen) return;
-      this.dragDeltaX = e.clientX - this.dragStartX;
-      const offsetPx = -this.activeIndex * this.aperture.clientWidth + this.dragDeltaX;
-      this.track.style.transform = `translate3d(${offsetPx.toFixed(1)}px, 0, 0)`;
+      const dx = e.clientX - this.dragStartX;
+      if (Math.abs(dx) > 6) this.dragMoved = true;
+      this.currentTrackX = this.dragStartTrackX + dx;
+      this.targetTrackX = this.currentTrackX;
+      this.applyTrackAndDepth();
     });
 
-    const finishDrag = () => {
+    const endDrag = (e: PointerEvent) => {
       if (this.dragStartX === null) return;
-      const threshold = Math.min(72, this.aperture.clientWidth * 0.18);
-      this.track.classList.remove('is-dragging');
-      if (this.dragDeltaX < -threshold && this.activeIndex < this.totalSlides - 1) {
+      const dx = e.clientX - this.dragStartX;
+      this.dragStartX = null;
+      if (dx < -48 && this.activeIndex < this.totalSlides - 1) {
         this.pauseAutoGlide();
         this.next();
-      } else if (this.dragDeltaX > threshold && this.activeIndex > 0) {
+      } else if (dx > 48 && this.activeIndex > 0) {
         this.pauseAutoGlide();
         this.prev();
       } else {
-        this.applyTrackPosition();
+        this.computeTargetTrackX();
       }
-      this.dragStartX = null;
-      this.dragDeltaX = 0;
+      window.setTimeout(() => {
+        this.dragMoved = false;
+      }, 40);
     };
 
-    window.addEventListener('pointerup', finishDrag);
-    window.addEventListener('pointercancel', finishDrag);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
 
-    // Subtle scroll-wheel stepping
     this.root.addEventListener(
       'wheel',
       (e) => {
         if (!this.isOpen || this.wheelCooldown > 0) return;
         const mag = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-        if (Math.abs(mag) < 24) return;
-        this.wheelCooldown = 0.55;
+        if (Math.abs(mag) < 22) return;
+        this.wheelCooldown = 0.45;
         this.pauseAutoGlide();
         if (mag > 0) this.next();
         else this.prev();
@@ -297,8 +351,9 @@ export class MemoryReelController {
 
     window.addEventListener('resize', () => {
       if (this.isOpen) {
-        this.applyTrackPosition();
-        this.centerFilmstrip();
+        this.computeTargetTrackX();
+        this.currentTrackX = this.targetTrackX;
+        this.applyTrackAndDepth();
       }
     });
   }
@@ -317,42 +372,35 @@ export class MemoryReelController {
     this.autoBtn.classList.remove('is-off');
     this.goTo(0, false);
     requestAnimationFrame(() => {
-      this.applyTrackPosition();
-      this.centerFilmstrip();
+      this.computeTargetTrackX();
+      this.currentTrackX = this.targetTrackX;
+      this.applyTrackAndDepth();
     });
   }
 
   public close(): void {
     this.isOpen = false;
-    this.pauseAllVideos();
+    this.videoEls.forEach((v) => v.pause());
   }
 
   public prev(): void {
-    if (this.activeIndex > 0) {
-      this.goTo(this.activeIndex - 1, true);
-    }
+    if (this.activeIndex > 0) this.goTo(this.activeIndex - 1, true);
   }
 
   public next(): void {
-    if (this.activeIndex < this.totalSlides - 1) {
-      this.goTo(this.activeIndex + 1, true);
-    }
+    if (this.activeIndex < this.totalSlides - 1) this.goTo(this.activeIndex + 1, true);
   }
 
   public goTo(index: number, animate = true): void {
     this.activeIndex = clamp(index, 0, this.totalSlides - 1);
     this.slideElapsed = 0;
 
+    this.computeTargetTrackX();
     if (!animate) {
-      this.track.classList.add('is-dragging');
-      this.applyTrackPosition();
-      requestAnimationFrame(() => this.track.classList.remove('is-dragging'));
-    } else {
-      this.applyTrackPosition();
+      this.currentTrackX = this.targetTrackX;
     }
 
-    // Update active slide classes & video playback
-    this.slideEls.forEach((el, idx) => {
+    this.cardEls.forEach((el, idx) => {
       el.classList.toggle('is-active', idx === this.activeIndex);
     });
 
@@ -366,53 +414,56 @@ export class MemoryReelController {
       }
     });
 
-    // Update editorial text block (hidden cleanly on Slide 09 Finale where card carries its own copy)
     const isFinale = this.activeIndex === MEMORIES.length;
     this.root.classList.toggle('is-finale-active', isFinale);
+    this.captionBarEl.classList.toggle('is-hidden', isFinale);
 
     if (!isFinale) {
       const mem = MEMORIES[this.activeIndex];
-      this.eyebrowEl.textContent = mem.label;
-      this.messageEl.textContent = mem.message;
-      this.hairlineEl.classList.remove('is-drawn');
-      this.messageEl.classList.remove('is-revealed');
+      this.captionBarEl.classList.remove('is-settled');
+      this.tagEl.textContent = mem.tag;
+      this.noteEl.textContent = mem.note;
       requestAnimationFrame(() => {
-        this.hairlineEl.classList.add('is-drawn');
-        this.messageEl.classList.add('is-revealed');
+        this.captionBarEl.classList.add('is-settled');
       });
     }
+
+    this.segmentBtns.forEach((btn, idx) => {
+      btn.classList.toggle('is-active', idx === this.activeIndex);
+      btn.setAttribute('aria-selected', String(idx === this.activeIndex));
+    });
 
     this.prevBtn.disabled = this.activeIndex === 0;
     this.nextBtn.disabled = this.activeIndex === this.totalSlides - 1;
 
-    this.stripItems.forEach((item, idx) => {
-      item.classList.toggle('is-active', idx === this.activeIndex);
-      if (idx !== this.activeIndex) {
-        this.stripProgressEls[idx].style.transform = 'scaleX(0)';
-      }
-    });
-    this.centerFilmstrip();
+    this.applyTrackAndDepth();
   }
 
-  private pauseAllVideos(): void {
-    this.videoEls.forEach((video) => {
-      video.pause();
-    });
+  private computeTargetTrackX(): void {
+    const card = this.cardEls[this.activeIndex];
+    const stageW = this.stageEl.clientWidth || window.innerWidth;
+    if (!card) return;
+    const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+    this.targetTrackX = stageW / 2 - cardCenter;
   }
 
-  private applyTrackPosition(): void {
-    const w = this.aperture.clientWidth || 420;
-    this.track.style.transform = `translate3d(${(-this.activeIndex * w).toFixed(1)}px, 0, 0)`;
-  }
+  private applyTrackAndDepth(): void {
+    this.trackEl.style.transform = `translate3d(${this.currentTrackX.toFixed(1)}px, 0, 0)`;
 
-  private centerFilmstrip(): void {
-    const item = this.stripItems[this.activeIndex];
-    const parent = this.stripTrack.parentElement;
-    if (!item || !parent) return;
-    const parentCenter = parent.clientWidth / 2;
-    const itemCenter = item.offsetLeft + item.offsetWidth / 2;
-    const shift = parentCenter - itemCenter;
-    this.stripTrack.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+    const vw = this.stageEl.clientWidth || window.innerWidth;
+    const cx = vw / 2;
+    for (let i = 0; i < this.cardEls.length; i++) {
+      const card = this.cardEls[i];
+      const rect = card.getBoundingClientRect();
+      const fc = rect.left + rect.width / 2;
+      const off = fc - cx;
+      const close = 1 - clamp(Math.abs(off) / (vw * 0.52));
+      const scl = 0.82 + close * 0.18;
+      const rot = clamp((off / vw + 1) / 2) * 2 - 1; // -1..1
+      card.style.transform = `perspective(1400px) rotateY(${(-rot * 10).toFixed(2)}deg) scale(${scl.toFixed(3)})`;
+      card.style.opacity = (0.36 + close * 0.64).toFixed(3);
+      card.style.zIndex = String(100 + Math.round(close * 100));
+    }
   }
 
   public update(dt: number): void {
@@ -421,28 +472,41 @@ export class MemoryReelController {
       this.wheelCooldown = Math.max(0, this.wheelCooldown - dt);
     }
 
-    const isFinale = this.activeIndex === MEMORIES.length;
-    if (isFinale) return;
+    if (this.dragStartX === null) {
+      this.currentTrackX = approach(this.currentTrackX, this.targetTrackX, 9.5, dt);
+    }
+    this.applyTrackAndDepth();
 
-    const currentMem = MEMORIES[this.activeIndex];
-    const progressEl = this.stripProgressEls[this.activeIndex];
+    // Update Doomsday-style progress track
+    const baseRatio = this.activeIndex / (this.totalSlides - 1);
+    const stepSpan = 1 / (this.totalSlides - 1);
 
-    if (currentMem.type === 'video') {
+    if (this.activeIndex === MEMORIES.length) {
+      this.progressFillEl.style.transform = 'scaleX(1)';
+      return;
+    }
+
+    const mem = MEMORIES[this.activeIndex];
+    let within = 0;
+    if (mem.type === 'video') {
       const vid = this.videoEls.get(this.activeIndex);
       if (vid && vid.duration > 0) {
-        const p = clamp(vid.currentTime / vid.duration);
-        progressEl.style.transform = `scaleX(${p.toFixed(3)})`;
+        within = clamp(vid.currentTime / vid.duration);
         if (this.autoGlide && !vid.paused && vid.currentTime >= vid.duration - 0.12) {
           this.next();
+          return;
         }
       }
     } else {
       this.slideElapsed += dt;
-      const p = clamp(this.slideElapsed / PHOTO_GLIDE_SEC);
-      progressEl.style.transform = `scaleX(${(this.autoGlide ? p : 1).toFixed(3)})`;
+      within = clamp(this.slideElapsed / PHOTO_GLIDE_SEC);
       if (this.autoGlide && this.slideElapsed >= PHOTO_GLIDE_SEC) {
         this.next();
+        return;
       }
     }
+
+    const totalProgress = clamp(baseRatio + (this.autoGlide ? within * stepSpan : 0));
+    this.progressFillEl.style.transform = `scaleX(${Math.max(0.06, totalProgress).toFixed(4)})`;
   }
 }
