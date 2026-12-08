@@ -88,7 +88,7 @@ try {
         results.kavyaEntry = true;
         
         // Verify that Rose was preserved and NOT overridden to Orchid
-        const selectorText = await page.evaluate(() => document.querySelector('#flower-selector-button')?.innerText || '');
+        const selectorText = await page.evaluate(() => document.querySelector('#atmosphere-selector-button')?.innerText || '');
         if (selectorText.includes('Rose')) {
           console.log('Verified: Selected flower (Rose) preserved without clobbering to Orchid!');
           results.kavyaFlowerPreserved = true;

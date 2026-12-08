@@ -1,0 +1,467 @@
+:root {
+  --sky-outer: #020510;
+  --ivory: #f5edd9;
+  --champagne: #ecc88c;
+  --gold: #eab05a;
+  --gold-light: #fff1cc;
+  --gold-deep: #b87a28;
+  --stage-w: 800;
+  --stage-h: 1200;
+  --stage-scale: 1;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--sky-outer);
+  color: var(--ivory);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  display: block;
+  z-index: 1;
+}
+
+/* Centered 2:3 virtual stage overlay mapped to exact canvas coordinates */
+.stage-overlay {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--stage-w) * 1px);
+  height: calc(var(--stage-h) * 1px);
+  transform: translate(-50%, -50%) scale(var(--stage-scale));
+  transform-origin: center center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s linear;
+}
+
+.layer.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Luxury Editorial Typography */
+.gold-foil {
+  position: relative;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  text-align: center;
+  letter-spacing: 0.14em;
+  line-height: 1.08;
+  background-image: linear-gradient(
+    180deg,
+    #fff4d6 0%,
+    #f6d48f 28%,
+    #eab05a 58%,
+    #c18029 88%,
+    #e2a84f 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 24px rgba(236, 200, 140, 0.28)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55));
+}
+
+.gold-foil::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    108deg,
+    transparent 0%,
+    transparent 38%,
+    rgba(255, 250, 232, 0.78) 50%,
+    transparent 62%,
+    transparent 100%
+  );
+  background-size: 240% 100%;
+  background-position: 140% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .layer.is-visible .gold-foil::after {
+    animation: foil-sweep 3.2s cubic-bezier(0.25, 0.8, 0.25, 1) 0.15s infinite;
+  }
+}
+
+@keyframes foil-sweep {
+  0% {
+    background-position: 145% 0;
+  }
+  55%,
+  100% {
+    background-position: -145% 0;
+  }
+}
+
+.ivory-italic {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ivory);
+  text-align: center;
+  text-shadow: 0 2px 14px rgba(2, 5, 16, 0.75);
+}
+
+/* Scene 1: Title */
+.layer-title {
+  justify-content: center;
+  padding-bottom: 50px;
+}
+
+.title-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 24px 36px;
+  background: radial-gradient(ellipse at center, rgba(160, 185, 255, 0.11) 0%, transparent 70%);
+}
+
+.display-xl {
+  font-size: 74px;
+  letter-spacing: 0.15em;
+}
+
+.subtitle-md {
+  font-size: 32px;
+  letter-spacing: 0.02em;
+  opacity: 0.92;
+}
+
+.prompt-pulse {
+  position: absolute;
+  top: 66.5%;
+  font-size: 28px;
+  color: rgba(245, 237, 217, 0.72);
+  letter-spacing: 0.015em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .layer-title.is-visible .prompt-pulse {
+    animation: gentle-pulse 2.6s ease-in-out infinite;
+  }
+}
+
+@keyframes gentle-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+/* Scene 2-3: Upper Narrative */
+.layer-upper {
+  justify-content: flex-start;
+  padding-top: 175px;
+  gap: 12px;
+}
+
+.upper-line {
+  font-size: 38px;
+  line-height: 1.25;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.upper-line.is-shown {
+  opacity: 0.96;
+  transform: translateY(0);
+}
+
+.upper-line-sub {
+  font-size: 34px;
+  color: rgba(245, 237, 217, 0.88);
+}
+
+/* Countdown */
+.layer-countdown {
+  justify-content: flex-start;
+  padding-top: 230px;
+}
+
+.countdown-digit {
+  font-size: 108px;
+  letter-spacing: 0.04em;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+/* Scene 4: Hold-to-Wish */
+.layer-hold {
+  justify-content: flex-start;
+  padding-top: 865px;
+  gap: 18px;
+}
+
+.hold-prompt {
+  font-size: 30px;
+  color: rgba(245, 237, 217, 0.86);
+}
+
+.wish-progress-track {
+  width: 280px;
+  height: 2px;
+  background: rgba(236, 200, 140, 0.18);
+  border-radius: 999px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.wish-progress-track.is-active {
+  opacity: 1;
+}
+
+.wish-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold), var(--gold-light));
+  transform-origin: left center;
+  transform: scaleX(0);
+  box-shadow: 0 0 12px rgba(234, 176, 90, 0.65);
+}
+
+/* Scene 5: Wish Made */
+.layer-wish-made {
+  justify-content: flex-start;
+  padding-top: 175px;
+  gap: 14px;
+}
+
+.display-lg {
+  font-size: 72px;
+  letter-spacing: 0.14em;
+}
+
+/* Scene 6: Celebration */
+.layer-celebration {
+  justify-content: flex-start;
+  padding-top: 832px;
+}
+
+.celebration-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.display-hero {
+  font-size: 70px;
+  letter-spacing: 0.08em;
+  line-height: 1.04;
+}
+
+.display-name {
+  font-size: 74px;
+  letter-spacing: 0.12em;
+}
+
+.blessing-line {
+  margin-top: 10px;
+  font-size: 31px;
+  color: rgba(245, 237, 217, 0.92);
+}
+
+.tulip-cue {
+  pointer-events: auto;
+  cursor: pointer;
+  margin-top: 14px;
+  background: none;
+  border: 0;
+  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.9s ease, transform 0.9s ease, visibility 0.9s linear;
+}
+
+.tulip-cue.is-ready {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.tulip-cue .ivory-italic {
+  font-size: 27px;
+  color: var(--champagne);
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 16px rgba(236, 200, 140, 0.45);
+  transition: color 0.25s ease;
+}
+
+.tulip-cue:hover .ivory-italic,
+.tulip-cue:focus-visible .ivory-italic {
+  color: var(--gold-light);
+}
+
+.tulip-cue:focus-visible {
+  outline: 1px solid rgba(236, 200, 140, 0.55);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+.tulip-cue-star {
+  width: 14px;
+  height: 14px;
+  background: var(--gold);
+  clip-path: polygon(
+    50% 0%,
+    63% 37%,
+    100% 50%,
+    63% 63%,
+    50% 100%,
+    37% 63%,
+    0% 50%,
+    37% 37%
+  );
+  filter: drop-shadow(0 0 8px rgba(234, 176, 90, 0.75));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tulip-cue.is-ready .tulip-cue-star {
+    animation: star-twinkle 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    transform: scale(0.86) rotate(0deg);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.18) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+/* Scene 7: Blooming Tulip Finale */
+.layer-tulip {
+  justify-content: flex-start;
+  padding-top: 865px;
+}
+
+.tulip-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.tulip-subtitle {
+  font-size: 33px;
+  color: rgba(245, 237, 217, 0.94);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.9s ease 0.8s, transform 0.9s ease 0.8s;
+}
+
+.display-md {
+  font-size: 46px;
+  letter-spacing: 0.14em;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 1s ease 1.3s, transform 1s ease 1.3s;
+}
+
+.layer-tulip.is-visible .tulip-subtitle,
+.layer-tulip.is-visible .display-md {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Ultra-Minimal Bottom Micro-HUD */
+.micro-hud {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(14px, env(safe-area-inset-bottom, 14px));
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  pointer-events: none;
+}
+
+.hud-hint {
+  pointer-events: auto;
+  background: none;
+  border: 0;
+  padding: 6px 8px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: rgba(245, 237, 217, 0.34);
+  cursor: pointer;
+  transition: color 0.2s ease, opacity 0.25s ease;
+}
+
+.hud-hint:hover,
+.hud-hint:focus-visible {
+  color: rgba(245, 237, 217, 0.82);
+  outline: none;
+}
+
+.hud-hint.is-muted {
+  color: rgba(245, 237, 217, 0.2);
+  text-decoration: line-through;
+}
+
+.hud-hidden {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .micro-hud {
+    gap: 16px;
+    bottom: max(10px, env(safe-area-inset-bottom, 10px));
+  }
+  .hud-hint {
+    font-size: 11px;
+    padding: 8px 6px;
+  }
+}

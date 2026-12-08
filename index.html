@@ -1,55 +1,94 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
+<!doctype html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-    <meta http-equiv="X-Frame-Options" content="DENY" />
-    <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://antideploy.com https://*.cloudflareinsights.com https://*.nel.cloudflare.com; worker-src 'self' blob:;" />
-    
-    <title>Celebria · Digital Celebration Experience</title>
-    <meta name="description" content="Celebria — An immersive botanical and motorsport sanctuary for personalized milestone celebrations, bespoke photo galleries, and private gifts." />
-    <link rel="canonical" href="https://celebria.antideploy.app/" />
-    
-    <!-- Open Graph & Social Cards -->
-    <meta property="og:title" content="Celebria · Digital Celebration Experience" />
-    <meta property="og:description" content="An immersive botanical and motorsport sanctuary for personalized milestone celebrations and private gifts." />
+    <meta name="theme-color" content="#020510" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Make a Wish, Kavya — an interactive midnight & gold birthday experience by Celebria." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://celebria.antideploy.app/" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Celebria · Digital Celebration Experience" />
-    <meta name="twitter:description" content="An immersive botanical and motorsport sanctuary for personalized milestone celebrations and private gifts." />
-
-    <!-- Google Web Fonts: Cinzel (Display Serif) & Inter (Clean Geometric Sans) -->
+    <meta property="og:title" content="Make a Wish, Kavya — Celebria" />
+    <meta property="og:description" content="An interactive midnight & gold birthday celebration with candles, fireworks, and a blooming tulip finale." />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23020510'/%3E%3Cpath d='M32 10 L36.5 27.5 L54 32 L36.5 36.5 L32 54 L27.5 36.5 L10 32 L27.5 27.5 Z' fill='%23EAB05A'/%3E%3C/svg%3E"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-
-    <!-- Botanical Monogram Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%2310b981'/><stop offset='100%25' stop-color='%23059669'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='%23080a0c'/><path d='M50 20 C65 35 75 55 50 80 C25 55 35 35 50 20 Z' fill='none' stroke='url(%23g)' stroke-width='4'/><circle cx='50' cy='48' r='7' fill='%2310b981'/></svg>" />
-    <meta name="theme-color" content="#080a0c" id="theme-color-meta" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <title>Make a Wish, Kavya — Celebria</title>
   </head>
-  <body class="bg-obsidian-950 text-slate-100 antialiased selection:bg-emerald-500/20 selection:text-emerald-300 min-h-screen overflow-x-hidden">
-    <div id="root">
-      <!-- Semantic pre-rendered content for search indexing and assistive tools before React mounts -->
-      <header style="padding: 1.5rem; text-align: center;">
-        <h1 style="font-family: 'Cinzel', serif; font-size: 2rem; letter-spacing: 0.15em;">CELEBRIA</h1>
-        <p style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.25rem; color: #a1a1aa;">For a special celebration</p>
-      </header>
-      <main style="max-width: 600px; margin: 0 auto; padding: 1.5rem; text-align: center;">
-        <p style="font-size: 1rem; color: #d4d4d8; line-height: 1.6;">
-          Celebria is an immersive digital sanctuary creating and delivering personalized celebration gifts. Featuring bespoke stippled botanical and motorsport particle art, private photo galleries, and personal messages for birthdays and milestones.
-        </p>
-        <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-          <a href="#receive" style="color: #34d399; text-decoration: underline;">Receive a gift</a>
-          <a href="#make" style="color: #34d399; text-decoration: underline;">Make a gift</a>
-          <a href="/privacy" style="color: #9ca3af; text-decoration: underline;">Privacy Policy</a>
-          <a href="/terms" style="color: #9ca3af; text-decoration: underline;">Terms of Service</a>
+  <body>
+    <canvas id="stage" aria-hidden="true"></canvas>
+
+    <main id="experience" class="stage-overlay" aria-live="polite">
+      <!-- Scene 1: Opening Title -->
+      <section id="layer-title" class="layer layer-title is-visible" aria-hidden="false">
+        <div class="title-lockup">
+          <h1 class="gold-foil display-xl" data-text="MAKE A WISH">MAKE A WISH</h1>
+          <p class="ivory-italic subtitle-md">an interactive birthday surprise</p>
         </div>
-      </main>
-    </div>
-    <script type="module" src="/src/main.tsx"></script>
+        <p id="begin-prompt" class="ivory-italic prompt-pulse">Press ENTER or tap anywhere to begin</p>
+      </section>
+
+      <!-- Scene 2-3: Upper Narrative & Countdown -->
+      <section id="layer-upper" class="layer layer-upper" aria-hidden="true">
+        <p id="upper-line-1" class="ivory-italic upper-line"></p>
+        <p id="upper-line-2" class="ivory-italic upper-line upper-line-sub"></p>
+      </section>
+
+      <section id="layer-countdown" class="layer layer-countdown" aria-hidden="true">
+        <div id="countdown-num" class="gold-foil countdown-digit" data-text="3">3</div>
+      </section>
+
+      <!-- Scene 4: Hold-to-Blow Wish Prompt -->
+      <section id="layer-hold" class="layer layer-hold" aria-hidden="true">
+        <p id="hold-prompt" class="ivory-italic hold-prompt">Press and hold SPACE to make your wish.</p>
+        <div id="hold-bar-wrap" class="wish-progress-track" aria-hidden="true">
+          <div id="hold-bar-fill" class="wish-progress-fill"></div>
+        </div>
+      </section>
+
+      <!-- Scene 5: Wish Made -->
+      <section id="layer-wish-made" class="layer layer-wish-made" aria-hidden="true">
+        <h2 class="gold-foil display-lg" data-text="WISH MADE.">WISH MADE.</h2>
+        <p class="ivory-italic subtitle-md">Now let the beautiful things begin.</p>
+      </section>
+
+      <!-- Scene 6: Grand Celebration Finale -->
+      <section id="layer-celebration" class="layer layer-celebration" aria-hidden="true">
+        <div class="celebration-lockup">
+          <h2 class="gold-foil display-hero" data-text="HAPPY BIRTHDAY">HAPPY BIRTHDAY</h2>
+          <h2 id="celebration-name" class="gold-foil display-hero display-name" data-text="KAVYA!">KAVYA!</h2>
+          <p class="ivory-italic blessing-line">May every little wish find its way to you.</p>
+          <button id="tulip-cue" type="button" class="tulip-cue" aria-label="One last thing for you">
+            <span class="tulip-cue-star" aria-hidden="true"></span>
+            <span class="ivory-italic">One last thing for you &rarr;</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Scene 7: Blooming Tulip Finale -->
+      <section id="layer-tulip" class="layer layer-tulip" aria-hidden="true">
+        <div class="tulip-lockup">
+          <p id="tulip-subtitle" class="ivory-italic tulip-subtitle">I remember your favorite flower.</p>
+          <h2 id="tulip-title" class="gold-foil display-md" data-text="A TULIP FOR KAVYA">A TULIP FOR KAVYA</h2>
+        </div>
+      </section>
+    </main>
+
+    <footer class="micro-hud" aria-label="Experience controls">
+      <button id="hud-celebration" type="button" class="hud-hint hud-hidden" data-action="celebration">B celebration</button>
+      <button id="hud-restart" type="button" class="hud-hint" data-action="restart">R restart</button>
+      <button id="hud-fullscreen" type="button" class="hud-hint" data-action="fullscreen">F fullscreen</button>
+      <button id="hud-sound" type="button" class="hud-hint" data-action="sound">M sound</button>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
