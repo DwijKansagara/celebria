@@ -142,6 +142,10 @@ body {
 .layer-title {
   justify-content: center;
   padding-bottom: 50px;
+  cursor: pointer;
+}
+.layer-title.is-visible {
+  pointer-events: auto;
 }
 
 .title-lockup {

@@ -206,13 +206,16 @@ function restart(): void {
 
 function startExperience(): void {
   if (scene !== 'title') return;
-  audio.unlock();
   setScene('cake_enter');
+  try {
+    audio.unlock();
+  } catch {
+    // Web Audio may be restricted in headless/sandboxed environments
+  }
 }
 
 function enterCelebrationFromTulip(): void {
   if (scene !== 'tulip') return;
-  audio.unlock();
   confettiOpacity = 1;
   cakeOpacity = 1;
   tulipOpacity = 0;
@@ -221,14 +224,19 @@ function enterCelebrationFromTulip(): void {
   fireworks.launchRocket(false);
   setScene('celebration');
   tulipCue.classList.add('is-ready');
+  try {
+    audio.unlock();
+  } catch {}
 }
 
 function enterTulipFinale(): void {
   if (scene !== 'celebration') return;
-  audio.unlock();
   tulip.reset();
-  audio.playTulipArpeggio();
   setScene('tulip');
+  try {
+    audio.unlock();
+    audio.playTulipArpeggio();
+  } catch {}
 }
 
 function toggleFullscreen(): void {
@@ -319,11 +327,21 @@ window.addEventListener('keyup', (e) => {
 });
 
 // Pointer & Touch Controls
+window.addEventListener('click', (e) => {
+  const target = e.target as HTMLElement | null;
+  if (target && target.closest('button')) return;
+  if (scene === 'title') {
+    startExperience();
+  }
+});
+
 window.addEventListener('pointerdown', (e) => {
   const target = e.target as HTMLElement | null;
   if (target && target.closest('button')) return;
 
-  audio.unlock();
+  try {
+    audio.unlock();
+  } catch {}
   if (scene === 'title') {
     startExperience();
   } else if (scene === 'hold_wish') {
