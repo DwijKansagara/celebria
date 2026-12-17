@@ -1,7 +1,7 @@
 import { N_CANDLES, PALETTE } from '../config';
 import { clamp, easeOutBack, lerp, rgb, scaleRgb, shadeCyl } from '../math';
 
-export interface CandleState {
+interface CandleState {
   xOffset: number;
   yOffset: number;
   height: number;
@@ -355,29 +355,13 @@ export class CakeScene {
 
     // Cylindrical fondant body
     const bodyGrad = this.makeCylGradient(ctx, cx, rx, PALETTE.ivory, light, candleGlow);
-    ctx.fillStyle = bodyGrad;
-    ctx.beginPath();
-    ctx.moveTo(cx - rx, topY);
-    ctx.lineTo(cx - rx, baseY);
-    ctx.ellipse(cx, baseY, rx, ry, 0, Math.PI, 0, true);
-    ctx.lineTo(cx + rx, topY);
-    ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI, false);
-    ctx.closePath();
-    ctx.fill();
+    this.fillCylinderBand(ctx, cx, rx, ry, topY, baseY, bodyGrad, false);
 
     // Royal Navy Satin Ribbon on lower half
     const ribTop = baseY - 46;
     const ribBot = baseY - 6;
     const ribGrad = this.makeCylGradient(ctx, cx, rx, PALETTE.navy, light * 0.95, candleGlow * 0.5);
-    ctx.fillStyle = ribGrad;
-    ctx.beginPath();
-    ctx.moveTo(cx - rx, ribTop);
-    ctx.lineTo(cx - rx, ribBot);
-    ctx.ellipse(cx, ribBot, rx, ry, 0, Math.PI, 0, true);
-    ctx.lineTo(cx + rx, ribTop);
-    ctx.ellipse(cx, ribTop, rx, ry, 0, 0, Math.PI, true);
-    ctx.closePath();
-    ctx.fill();
+    this.fillCylinderBand(ctx, cx, rx, ry, ribTop, ribBot, ribGrad, true);
 
     // Two neat horizontal rows of tiny ivory pearls bordering the navy ribbon
     this.drawPearlArc(ctx, cx, ribTop + 2, rx - 1, ry - 1, 34, 2.3, light);
@@ -419,15 +403,7 @@ export class CakeScene {
     const topY = baseY - h;
 
     const bodyGrad = this.makeCylGradient(ctx, cx, rx, PALETTE.ivory, light, candleGlow * 1.15);
-    ctx.fillStyle = bodyGrad;
-    ctx.beginPath();
-    ctx.moveTo(cx - rx, topY);
-    ctx.lineTo(cx - rx, baseY);
-    ctx.ellipse(cx, baseY, rx, ry, 0, Math.PI, 0, true);
-    ctx.lineTo(cx + rx, topY);
-    ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI, false);
-    ctx.closePath();
-    ctx.fill();
+    this.fillCylinderBand(ctx, cx, rx, ry, topY, baseY, bodyGrad, false);
 
     // Scattered delicate metallic gold-leaf sugar flecks across cylindrical face
     ctx.save();
@@ -675,6 +651,54 @@ export class CakeScene {
     return grad;
   }
 
+  private fillCylinderBand(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    rx: number,
+    ry: number,
+    topY: number,
+    botY: number,
+    fillStyle: CanvasGradient,
+    topAnticlockwise: boolean,
+  ): void {
+    ctx.fillStyle = fillStyle;
+    ctx.beginPath();
+    ctx.moveTo(cx - rx, topY);
+    ctx.lineTo(cx - rx, botY);
+    ctx.ellipse(cx, botY, rx, ry, 0, Math.PI, 0, true);
+    ctx.lineTo(cx + rx, topY);
+    ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI, topAnticlockwise);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  private drawPearlBand(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    rx: number,
+    ry: number,
+    count: number,
+    radius: number,
+    light: number,
+    startAngle: number,
+    endAngle: number,
+    inclusiveEnd: boolean,
+    highlightBoost: number,
+  ): void {
+    const end = inclusiveEnd ? count : count - 1;
+    for (let i = 0; i <= end; i++) {
+      const angle = inclusiveEnd ? lerp(startAngle, endAngle, i / count) : (i / count) * endAngle;
+      const px = cx + Math.cos(angle) * rx;
+      const py = cy + Math.sin(angle) * ry;
+      const k = shadeCyl(Math.cos(angle)) * light;
+      ctx.fillStyle = scaleRgb([255, 250, 240], clamp(k * highlightBoost, 0.25, 1.15));
+      ctx.beginPath();
+      ctx.arc(px, py, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
   private drawPearlArc(
     ctx: CanvasRenderingContext2D,
     cx: number,
@@ -685,17 +709,7 @@ export class CakeScene {
     radius: number,
     light: number,
   ): void {
-    for (let i = 0; i <= count; i++) {
-      const angle = lerp(0.06, Math.PI - 0.06, i / count);
-      const px = cx + Math.cos(angle) * rx;
-      const py = cy + Math.sin(angle) * ry;
-      const u = Math.cos(angle);
-      const k = shadeCyl(u) * light;
-      ctx.fillStyle = scaleRgb([255, 250, 240], clamp(k * 1.05, 0.25, 1.15));
-      ctx.beginPath();
-      ctx.arc(px, py, radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    this.drawPearlBand(ctx, cx, cy, rx, ry, count, radius, light, 0.06, Math.PI - 0.06, true, 1.05);
   }
 
   private drawPearlRing(
@@ -708,16 +722,6 @@ export class CakeScene {
     radius: number,
     light: number,
   ): void {
-    for (let i = 0; i < count; i++) {
-      const angle = (i / count) * Math.PI * 2;
-      const px = cx + Math.cos(angle) * rx;
-      const py = cy + Math.sin(angle) * ry;
-      const u = Math.cos(angle);
-      const k = shadeCyl(u) * light;
-      ctx.fillStyle = scaleRgb([255, 250, 240], clamp(k * 1.04, 0.25, 1.15));
-      ctx.beginPath();
-      ctx.arc(px, py, radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    this.drawPearlBand(ctx, cx, cy, rx, ry, count, radius, light, 0, Math.PI * 2, false, 1.04);
   }
 }

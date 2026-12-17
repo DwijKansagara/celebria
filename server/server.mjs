@@ -86,6 +86,12 @@ function validateImageMagicBytes(base64Data) {
   }
 }
 
+// Send a JSON response with proper Content-Type header
+function sendJson(res, status, payload) {
+  res.writeHead(status, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify(payload));
+}
+
 // Parse JSON body helper
 async function parseJson(req) {
   return new Promise((resolve, reject) => {
@@ -112,8 +118,7 @@ const server = createServer(async (req, res) => {
 
   // Apply rate limiting
   if (!checkRateLimit(ip)) {
-    res.writeHead(429, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ error: 'Too many requests. Please try again later.' }));
+    sendJson(res, 429, { error: 'Too many requests. Please try again later.' });
     return;
   }
 
@@ -135,8 +140,7 @@ const server = createServer(async (req, res) => {
 
   // 1. Health check
   if (pathname === '/api/health' && req.method === 'GET') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ status: 'ok', service: 'Celebria Backend API', time: new Date().toISOString() }));
+    sendJson(res, 200, { status: 'ok', service: 'Celebria Backend API', time: new Date().toISOString() });
     return;
   }
 
@@ -146,23 +150,20 @@ const server = createServer(async (req, res) => {
       const data = await parseJson(req);
 
       if (!data.recipientName || !data.birthday || !data.senderName || !data.message) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Missing mandatory gift fields' }));
+        sendJson(res, 400, { error: 'Missing mandatory gift fields' });
         return;
       }
 
       // Validate photos
       const photos = data.photos || [];
       if (photos.length > 6) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Maximum 6 photos allowed per gift' }));
+        sendJson(res, 400, { error: 'Maximum 6 photos allowed per gift' });
         return;
       }
 
       for (const p of photos) {
         if (p.url && !validateImageMagicBytes(p.url)) {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ error: 'Invalid or unsupported photo format' }));
+          sendJson(res, 400, { error: 'Invalid or unsupported photo format' });
           return;
         }
       }
@@ -171,8 +172,7 @@ const server = createServer(async (req, res) => {
       const managementKey = data.managementKey;
 
       if (!giftUsername || !managementKey) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Missing gift username or management key' }));
+        sendJson(res, 400, { error: 'Missing gift username or management key' });
         return;
       }
 
@@ -220,13 +220,11 @@ const server = createServer(async (req, res) => {
         new Date().toISOString()
       );
 
-      res.writeHead(201, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, giftUsername, managementKey }));
+      sendJson(res, 201, { success: true, giftUsername, managementKey });
       return;
     } catch (err) {
       console.error('Create error:', err);
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Failed to publish gift' }));
+      sendJson(res, 500, { error: 'Failed to publish gift' });
       return;
     }
   }
@@ -240,8 +238,7 @@ const server = createServer(async (req, res) => {
       const row = select.get(username);
 
       if (!row) {
-        res.writeHead(404, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Gift not found' }));
+        sendJson(res, 404, { error: 'Gift not found' });
         return;
       }
 
@@ -272,13 +269,11 @@ const server = createServer(async (req, res) => {
         createdAt: row.created_at,
       };
 
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(sanitized));
+      sendJson(res, 200, sanitized);
       return;
     } catch (err) {
       console.error('Lookup error:', err);
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Failed to retrieve gift' }));
+      sendJson(res, 500, { error: 'Failed to retrieve gift' });
       return;
     }
   }
@@ -290,8 +285,7 @@ const server = createServer(async (req, res) => {
     const key = authHeader.replace(/^Bearer\s+/, '').trim();
 
     if (!key) {
-      res.writeHead(401, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Management key required for deletion' }));
+      sendJson(res, 401, { error: 'Management key required for deletion' });
       return;
     }
 
@@ -300,15 +294,13 @@ const server = createServer(async (req, res) => {
       const row = select.get(username);
 
       if (!row) {
-        res.writeHead(404, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Gift not found' }));
+        sendJson(res, 404, { error: 'Gift not found' });
         return;
       }
 
       const keyHash = hashKey(key);
       if (keyHash !== row.management_key_hash) {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Invalid management key. Deletion denied.' }));
+        sendJson(res, 403, { error: 'Invalid management key. Deletion denied.' });
         return;
       }
 
@@ -316,20 +308,17 @@ const server = createServer(async (req, res) => {
       const del = db.prepare('DELETE FROM gifts WHERE gift_username = ?');
       del.run(username);
 
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, message: 'Gift permanently deleted' }));
+      sendJson(res, 200, { success: true, message: 'Gift permanently deleted' });
       return;
     } catch (err) {
       console.error('Delete error:', err);
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Failed to delete gift' }));
+      sendJson(res, 500, { error: 'Failed to delete gift' });
       return;
     }
   }
 
   // Default 404
-  res.writeHead(404, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({ error: 'Not Found' }));
+  sendJson(res, 404, { error: 'Not Found' });
 });
 
 const PORT = process.env.PORT || 4199;

@@ -6,11 +6,6 @@ export function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
-export function smoothstep(t: number): number {
-  const c = clamp(t);
-  return c * c * (3 - 2 * c);
-}
-
 export function easeOutCubic(t: number): number {
   const c = clamp(t);
   return 1 - Math.pow(1 - c, 3);

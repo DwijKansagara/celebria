@@ -1,7 +1,7 @@
 import { MEMORIES, MEMORY_FINALE } from '../config';
 import { approach, clamp } from '../math';
 
-export interface MemoryCallbacks {
+interface MemoryCallbacks {
   onReplay: () => void;
   onTulip: () => void;
   onCelebration: () => void;

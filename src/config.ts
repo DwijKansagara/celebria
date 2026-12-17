@@ -34,7 +34,7 @@ export const SPARK_COLORS = {
 export type SparkColorName = keyof typeof SPARK_COLORS;
 export const SPARK_NAMES = Object.keys(SPARK_COLORS) as SparkColorName[];
 
-export interface MemorySlide {
+interface MemorySlide {
   id: string;
   type: 'image' | 'video';
   src: string;
